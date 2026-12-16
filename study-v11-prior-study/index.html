@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111111" />
+  <link rel="manifest" href="manifest.json" />
+  <title>مذاكرتي — Study Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f6f6;
+      --surface: #ffffff;
+      --surface-2: #f2f2f2;
+      --surface-3: #e8e8e8;
+      --text: #111111;
+      --muted: #666666;
+      --accent: #111111;
+      --accent-contrast: #ffffff;
+      --accent-soft: #ebebeb;
+      --border: #dcdcdc;
+      --border-strong: #111111;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.07);
+      --focus-ring: rgba(17, 17, 17, 0.16);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.dark {
+      --bg: #090909;
+      --surface: #131313;
+      --surface-2: #1b1b1b;
+      --surface-3: #242424;
+      --text: #f5f5f5;
+      --muted: #9e9e9e;
+      --accent: #f5f5f5;
+      --accent-contrast: #0b0b0b;
+      --accent-soft: #222222;
+      --border: #2a2a2a;
+      --border-strong: #f5f5f5;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.5);
+      --focus-ring: rgba(245, 245, 245, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      transition: background-color 0.28s var(--ease-spring), color 0.28s var(--ease-spring);
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border-strong);
+      padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.28s var(--ease-spring), border-color 0.28s var(--ease-spring);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--accent); color: var(--accent-contrast);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.92rem;
+      transition: transform 0.25s var(--ease-spring), background-color 0.25s;
+    }
+    .brand:hover .brand-mark { transform: rotate(-6deg) scale(1.06); }
+    header h1 { margin: 0; font-size: 1.12rem; letter-spacing: -0.01em; }
+
+    .btn {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      transition: transform 0.16s var(--ease-spring), background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+      transform: translateY(-1px);
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn.primary, .btn.active {
+      background: var(--accent); color: var(--accent-contrast); border-color: var(--accent);
+    }
+    .btn.primary:hover, .btn.active:hover {
+      opacity: 0.92;
+      background: var(--accent);
+    }
+    .btn:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--border-strong); outline-offset: 2px; box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    main { max-width: 820px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 15px;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.28s var(--ease-spring), border-color 0.28s var(--ease-spring), box-shadow 0.25s;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; text-align: center;
+      transition: transform 0.22s var(--ease-spring), border-color 0.22s;
+    }
+    .stat:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+    .stat .val { font-size: 1.25rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .stat .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .stat .sub-note { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    .bar { height: 9px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .bar > i {
+      display: block; height: 100%; background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.45s var(--ease-spring);
+    }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+    .tab {
+      white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-weight: 600;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      cursor: pointer; font-size: 0.88rem;
+      transition: transform 0.18s var(--ease-spring), background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .tab:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .tab:active { transform: scale(0.96); }
+    .tab.active {
+      background: var(--accent); color: var(--accent-contrast); border-color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .controls { display: grid; gap: 9px; }
+    input, select, textarea {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-family: inherit;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    input:hover, select:hover { border-color: var(--border-strong); }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .unit-title {
+      font-weight: 700; margin: 14px 0 8px; color: var(--text); font-size: 0.98rem;
+      padding-right: 10px; border-right: 3px solid var(--border-strong);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .unit-title:first-child { margin-top: 2px; }
+
+    @keyframes itemEnter {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes expandIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes checkPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .lesson {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 12px; margin-bottom: 8px;
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+      animation: itemEnter 0.26s var(--ease-spring) both;
+    }
+    .lesson:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .lesson.is-prior {
+      border-style: dashed;
+      background: var(--surface);
+    }
+    .lesson-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .lesson-title { font-weight: 600; line-height: 1.4; }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+    .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .xp-pill {
+      font-size: 0.76rem; padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--text); border: 1px solid var(--border);
+      font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .prior-tag {
+      font-size: 0.74rem; padding: 3px 9px; border-radius: 999px;
+      background: var(--accent); color: var(--accent-contrast);
+      font-weight: 700; white-space: nowrap;
+    }
+
+    /* Crisp SVG-backed custom checkbox — perfectly centered in RTL & LTR */
+    .chk {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 0.89rem; cursor: pointer; user-select: none;
+    }
+    .chk input[type="checkbox"] {
+      appearance: none; -webkit-appearance: none;
+      margin: 0; padding: 0;
+      width: 20px; height: 20px; min-width: 20px; max-width: 20px;
+      flex: 0 0 20px;
+      border: 1.8px solid var(--border-strong);
+      border-radius: 6px;
+      background-color: var(--surface);
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 13px 13px;
+      cursor: pointer;
+      transition: background-color 0.18s var(--ease-spring), border-color 0.18s, transform 0.18s var(--ease-spring);
+    }
+    .chk:hover input[type="checkbox"] {
+      transform: scale(1.06);
+    }
+    .chk input[type="checkbox"]:checked {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      animation: checkPop 0.26s var(--ease-spring);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.2 8.4L6.5 11.7L13 4.6' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+    body.dark .chk input[type="checkbox"]:checked {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.2 8.4L6.5 11.7L13 4.6' stroke='%230b0b0b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+
+    .solve-box {
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: grid; gap: 7px;
+      animation: expandIn 0.22s var(--ease-spring);
+    }
+    .note { margin-top: 4px; font-size: 0.82rem; }
+    .review-banner {
+      background: var(--accent-soft); border: 1.5px solid var(--border-strong);
+      border-radius: 12px; padding: 10px 12px; font-size: 0.88rem;
+      animation: itemEnter 0.25s var(--ease-spring);
+    }
+    .prior-info {
+      background: var(--surface-2); border: 1.5px solid var(--border-strong);
+      border-radius: 12px; padding: 11px 13px; margin-bottom: 12px;
+      font-size: 0.86rem; line-height: 1.55;
+    }
+    .prior-sub-header {
+      font-size: 1.02rem; font-weight: 800; margin: 16px 0 6px;
+      padding: 6px 10px; border-radius: 9px;
+      background: var(--accent); color: var(--accent-contrast);
+      display: inline-block;
+    }
+
+    .pomodoro-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .timer-wrap { display: flex; align-items: center; gap: 10px; }
+    .timer { font-size: 1.55rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+    .live-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
+      display: none;
+    }
+    .live-dot.running { display: inline-block; animation: pulseDot 1.2s infinite ease-in-out; }
+    .audio-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .audio-status { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">م</div>
+      <h1>مذاكرتي</h1>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" id="soundBtn" type="button">الصوت: مفعّل</button>
+      <button class="btn" id="themeBtn" type="button">أسود</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="stats">
+        <div class="stat">
+          <div class="val" id="streakVal">0 يوم</div>
+          <div class="lbl">الستريك</div>
+        </div>
+        <div class="stat">
+          <div class="val" id="xpVal">0 / 0</div>
+          <div class="lbl">XP المنهج</div>
+          <div class="sub-note" id="priorCountNote"></div>
+        </div>
+        <div class="stat">
+          <div class="val" id="dailyVal">0 / 0</div>
+          <div class="lbl" id="dailyLbl">هدف اليوم</div>
+        </div>
+      </div>
+      <div class="bar"><i id="dailyBar" style="width:0%"></i></div>
+    </section>
+
+    <section class="card" id="reviewBox" style="display:none;"></section>
+
+    <section class="card">
+      <div class="pomodoro-row">
+        <div>
+          <div style="font-weight:700;display:flex;align-items:center;gap:6px;">
+            <span class="live-dot" id="liveDot"></span>
+            <span>مؤقت بومودورو</span>
+          </div>
+          <div class="timer" id="timerDisplay">25:00</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <select id="presetSelect" style="width:auto;">
+            <option value="25">25 دقيقة (5 راحة)</option>
+            <option value="50">50 دقيقة (10 راحة)</option>
+            <option value="15">15 دقيقة (3 راحة)</option>
+          </select>
+          <button class="btn primary" id="startTimer" type="button">ابدأ</button>
+          <button class="btn" id="resetTimer" type="button">إعادة</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs" id="tabs"></div>
+
+    <section class="card controls" id="filterCard">
+      <input type="search" id="searchInput" placeholder="ابحث عن درس أو قاعدة أو فصل..." />
+      <div class="filters" id="filters">
+        <button class="btn active" data-f="all" type="button">الكل</button>
+        <button class="btn" data-f="todo" type="button">غير مكتمل</button>
+        <button class="btn" data-f="solving" type="button">قيد الحل</button>
+        <button class="btn" data-f="done" type="button">مكتمل</button>
+        <button class="btn" data-f="prior" type="button">ما سبق دراسته</button>
+      </div>
+    </section>
+
+    <section class="card" id="content"></section>
+
+    <section class="card controls" id="audioCard">
+      <div class="audio-row">
+        <strong>أصوات مخصصة</strong>
+        <span class="audio-status" id="audioStatus">جاهز</span>
+      </div>
+      <div class="audio-row">
+        <select id="soundSlotSelect" style="width:auto;min-width:170px;">
+          <option value="click">صوت الضغط (Click)</option>
+          <option value="streak">صوت الستريك (Streak)</option>
+          <option value="focus">بداية التركيز</option>
+          <option value="break">بداية الراحة</option>
+          <option value="complete">إتمام الجلسة</option>
+        </select>
+        <input type="file" id="soundFileInput" accept="audio/*" style="width:auto;max-width:210px;" />
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button class="btn" id="testSoundBtn" type="button">تجربة</button>
+          <button class="btn" id="resetSoundBtn" type="button">افتراضي</button>
+          <input type="range" id="volumeRange" min="0" max="1" step="0.05" value="0.7" style="width:95px;" title="مستوى الصوت" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CURRICULUM = [
+      {
+        id: 'arabic', name: 'العربي', isEn: false,
+        units: [
+          {
+            title: 'أولاً: القراءة والنصوص — الوحدة الأولى: قيم تحمي شبابنا',
+            lessons: [
+              'نص استماع: آداب التعامل مع الوالدين',
+              'نص قراءة: أغلى من الذهب',
+              'نص قراءة: الصداقة',
+              'نص شعري: تحية للشباب',
+              'امتحان على الوحدة الأولى من كتاب الوزارة'
+            ]
+          },
+          {
+            title: 'أولاً: القراءة والنصوص — الوحدة الثانية: نحو وتفكير سليم',
+            lessons: [
+              'نص استماع: ثمرة القراءة',
+              'نص قراءة: أفضل نعم',
+              'نص قراءة: خير جليس',
+              'نص شعري: تاج الفضاء',
+              'امتحان على الوحدة الثانية من كتاب الوزارة'
+            ]
+          },
+          {
+            title: 'أولاً: القراءة والنصوص — الوحدة الثالثة: أنا والمستقبل',
+            lessons: [
+              'نص استماع: بناء المستقبل في عصر الآلة',
+              'نص قراءة: حرفتك بين يديك',
+              'نص قراءة: مستقبل مصر في الزراعة',
+              'نص شعري: اصنع بيدك مجدك',
+              'امتحان على الوحدة الثالثة من كتاب الوزارة'
+            ]
+          },
+          {
+            title: 'ثانياً: النحو',
+            lessons: [
+              'اسم الفعل',
+              'اسم المفعول',
+              'صيغة المبالغة',
+              'اسم المكان',
+              'اسم الزمان',
+              'اسم الآلة',
+              'امتحان شامل على النحو'
+            ]
+          },
+          {
+            title: 'ثالثاً: الإملاء',
+            lessons: [
+              'الألف اللينة في الأسماء والأفعال',
+              'الهمزة في بداية الكلمة ووسطها',
+              'الهمزة المتطرفة',
+              'امتحان شامل على الإملاء'
+            ]
+          },
+          {
+            title: 'سادساً: التعبير الكتابي',
+            lessons: [
+              'كتابة نص إقناعي',
+              'كتابة تقرير صحفي'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'english', name: 'الإنجليزي', isEn: true,
+        units: [
+          {
+            title: 'Unit 1: Personal Identity',
+            lessons: [
+              'Beyond My Locks',
+              'Self-discovery',
+              'Grammar: The Present Perfect Tense (Active and Passive)',
+              'The Mirror Moment',
+              "Let's Talk",
+              'This Is Me',
+              'Revision'
+            ]
+          },
+          {
+            title: 'Unit 2: Communication with Family and Friends',
+            lessons: [
+              'Stay Connected',
+              'Communication Challenges and Solutions',
+              'Grammar: The Past Perfect Tense',
+              'The Silent Dinner',
+              "Let's Talk",
+              'Staying Close',
+              'Revision'
+            ]
+          },
+          {
+            title: 'Unit 3: Artificial Intelligence',
+            lessons: [
+              'Artificial Intelligence',
+              'AI Technology',
+              'Grammar: The Future Simple (Active and Passive)',
+              'A Robot Teacher',
+              "Let's Talk",
+              'Smart Robots',
+              'Revision'
+            ]
+          },
+          {
+            title: 'Unit 4: Screen Time',
+            lessons: [
+              'Screen Time',
+              "Egypt's Smart Future",
+              'Grammar: Using Modals',
+              'Balancing Screen Time',
+              "Let's Talk",
+              'Small Change',
+              'Revision'
+            ]
+          },
+          {
+            title: 'Unit 5: Design Thinking',
+            lessons: [
+              'Think Like a Designer',
+              'Dream It, Build It',
+              'Grammar: Sequence Adverbs',
+              'Sees Through Their Eyes',
+              "Let's Talk",
+              'Try, Learn and Improve',
+              'Revision'
+            ]
+          },
+          {
+            title: 'Unit 6: Why Do We Like Stories?',
+            lessons: [
+              'The Power of Stories',
+              'The Stories That Helped Me',
+              'Grammar: Reported Speech',
+              'Elements of a Story',
+              "Let's Talk",
+              'My Own Story',
+              'Revision'
+            ]
+          },
+          {
+            title: 'Stories',
+            lessons: [
+              'A New Challenge',
+              'Talking Innovative and Building a Team',
+              'Facing Problems with Determination',
+              'Growing Success',
+              'The Impact of Growth',
+              'Looking Forward'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'social', name: 'الدراسات', isEn: false,
+        units: [
+          {
+            title: 'الوحدة الأولى: الملامح الطبيعية والحضارية لقارات العالم الجديد',
+            lessons: [
+              'موقع ومظاهر سطح قارات العالم الجديد',
+              'الحضارات القديمة في الأمريكتين',
+              'الكشوف الجغرافية لقارات العالم الجديد'
+            ]
+          },
+          {
+            title: 'الوحدة الثانية: مصر في عصر محمد علي وخلفاؤه',
+            lessons: [
+              'تولية محمد علي حكم مصر وتثبيت دعائم حكمه',
+              'محمد علي وبناء الدولة الحديثة في مصر',
+              'مصر في عصر خلفاء محمد علي'
+            ]
+          },
+          {
+            title: 'الوحدة الثالثة: النظم البيئية في قارات العالم الجديد',
+            lessons: [
+              'نظم الغابات والحشائش في قارات العالم الجديد',
+              'النظم البيئية الصحراوية والمائية في قارات العالم الجديد',
+              'تغير المناخ وتأثيره على النظم البيئية'
+            ]
+          },
+          {
+            title: 'الوحدة الرابعة: الحركة الوطنية في مواجهة الاحتلال البريطاني',
+            lessons: [
+              'الثورة العرابية وبداية الاحتلال البريطاني لمصر',
+              'كفاح الحركة الوطنية وبناء الوعي الوطني'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'science', name: 'العلوم', isEn: false,
+        units: [
+          {
+            title: 'الوحدة الأولى: التفاعلات الكيميائية وآثارها البيئية',
+            lessons: [
+              'أنواع التفاعلات الكيميائية',
+              'تفاعلات الاحتراق والتلوث',
+              'التدخين ومخاطره'
+            ]
+          },
+          {
+            title: 'الوحدة الثانية: الكهرباء والمغناطيسية',
+            lessons: [
+              'التيار الكهربي',
+              'الدوائر الكهربائية',
+              'القوة الكهربائية والمغناطيسية'
+            ]
+          },
+          {
+            title: 'الوحدة الثالثة: التنوع في الصفات في الكائنات الحية',
+            lessons: [
+              'الوراثة وتنوع الصفات',
+              'الانتخاب الطبيعي والانتخاب الصناعي'
+            ]
+          },
+          {
+            title: 'الوحدة الرابعة: تاريخ كوكب الأرض',
+            lessons: [
+              'السجل الحفري',
+              'الأزمنة الجيولوجية'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'math', name: 'الرياضة', isEn: false,
+        units: [
+          {
+            title: 'الوحدة الأولى: الأعداد والعمليات عليها',
+            lessons: [
+              'قوى القوى',
+              'المعادلات الأسية'
+            ]
+          },
+          {
+            title: 'الوحدة الثانية: الجبر',
+            lessons: [
+              'الدالة التربيعية',
+              'مجموعة الأصفار الحقيقية لدوال كسيرات الحدود',
+              'دوال كسور جبرية نسبية',
+              'المجال المشترك لدوال الكسور الجبرية النسبية',
+              'العمليات على الكسور الجبرية'
+            ]
+          },
+          {
+            title: 'الوحدة الثالثة: الهندسة',
+            lessons: [
+              'تشابه المضلعات',
+              'تشابه المثلثات',
+              'التمدد',
+              'النسب المثلثية للزوايا الحادة',
+              'النسب المثلثية لبعض الزوايا',
+              'العلاقة بين ميلي المستقيمين المتوازيين والمتعامدين',
+              'معادلة الخط المستقيم'
+            ]
+          },
+          {
+            title: 'الوحدة الرابعة: الإحصاء',
+            lessons: [
+              'مقاييس التشتت'
+            ]
+          }
+        ]
+      },
+      { id: 'prior', name: 'ما سبق دراسته', isEn: false, isPrior: true },
+      { id: 'schedule', name: 'الجدول اليومي', isEn: false, isSchedule: true }
+    ];
+
+    const STORAGE_KEY = 'study_tracker_v11';
+    const DEFAULT_SOUNDS = {
+      click: './sounds/click.wav',
+      streak: './sounds/streak.wav',
+      focus: './sounds/focus-start.wav',
+      break: './sounds/break-start.wav',
+      complete: './sounds/session-complete.wav'
+    };
+
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    state.lessons = state.lessons || {};
+    state.dark = !!state.dark;
+    state.soundEnabled = state.soundEnabled !== false;
+    state.volume = typeof state.volume === 'number' ? state.volume : 0.7;
+    state.schedule = state.schedule || {
+      'السبت': 'درس واحد (حد أدنى)',
+      'الأحد': 'درسان (حد أدنى)',
+      'الاثنين': 'درسان (حد أدنى)',
+      'الثلاثاء': 'درسان (حد أدنى)',
+      'الأربعاء': 'درسان (حد أدنى)',
+      'الخميس': 'درسان (حد أدنى)',
+      'الجمعة': 'درسان (حد أدنى)'
+    };
+
+    const customSoundUrls = {};
+    const audioPool = {};
+    let lastClickAt = 0;
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function setAudioStatus(msg) {
+      const el = document.getElementById('audioStatus');
+      if (el) el.textContent = msg;
+    }
+
+    function playSound(slot, opts = {}) {
+      if (!state.soundEnabled && !opts.force) return;
+      const now = performance.now();
+      if (slot === 'click' && now - lastClickAt < 75) return;
+      if (slot === 'click') lastClickAt = now;
+
+      const src = customSoundUrls[slot] || DEFAULT_SOUNDS[slot];
+      if (!src) return;
+      try {
+        let audio = audioPool[slot];
+        const targetUrl = new URL(src, location.href).href;
+        if (!audio || audio.src !== targetUrl) {
+          audio = new Audio(src);
+          audio.preload = 'auto';
+          audioPool[slot] = audio;
+        }
+        audio.volume = Math.max(0, Math.min(1, state.volume));
+        audio.currentTime = 0;
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch {}
+    }
+
+    let activeTab = 'arabic';
+    let filterMode = 'all';
+    let searchQuery = '';
+    let prevStreak = 0;
+
+    function todayKey() { return new Date().toISOString().slice(0, 10); }
+    function dailyTarget() { return new Date().getDay() === 6 ? 1 : 2; }
+    function isSubject(s) { return !s.isSchedule && !s.isPrior; }
+
+    function getLessonData(id) {
+      return state.lessons[id] || { done: false, prior: false, s1: false, s2: false, s3: false, note: '', completedAt: null };
+    }
+    function lessonXP(d) {
+      if (d.prior) return 0; // خارج XP والستريك تماماً
+      return (d.s1 ? 30 : 0) + (d.s2 ? 35 : 0) + (d.s3 ? 35 : 0);
+    }
+
+    function computeStats() {
+      let totalLessons = 0, totalXP = 0, earnedXP = 0, todayDone = 0, priorCount = 0;
+      const byDay = {};
+      const tKey = todayKey();
+
+      CURRICULUM.filter(isSubject).forEach(sub => {
+        sub.units.forEach((u, ui) => {
+          u.lessons.forEach((l, li) => {
+            const id = `${sub.id}-${ui}-${li}`;
+            const d = getLessonData(id);
+            if (d.prior) {
+              priorCount++;
+              return; // مستبعد بالكامل من الستريك وXP وهدف اليوم
+            }
+            totalLessons++;
+            totalXP += 100;
+            earnedXP += lessonXP(d);
+            if (d.done && d.completedAt) {
+              const day = d.completedAt.slice(0, 10);
+              byDay[day] = (byDay[day] || 0) + 1;
+              if (day === tKey) todayDone++;
+            }
+          });
+        });
+      });
+
+      let streak = 0;
+      for (let i = 0; i < 365; i++) {
+        const dt = new Date(Date.now() - i * 86400000);
+        const key = dt.toISOString().slice(0, 10);
+        const req = dt.getDay() === 6 ? 1 : 2;
+        if ((byDay[key] || 0) >= req) streak++;
+        else if (i > 0) break;
+      }
+      return { totalLessons, totalXP, earnedXP, todayDone, streak, priorCount };
+    }
+
+    function renderReview() {
+      const box = document.getElementById('reviewBox');
+      const due = [];
+      CURRICULUM.filter(isSubject).forEach(sub => {
+        sub.units.forEach((u, ui) => {
+          u.lessons.forEach((l, li) => {
+            const d = getLessonData(`${sub.id}-${ui}-${li}`);
+            if (!d.prior && d.done && d.completedAt) {
+              const days = Math.floor((Date.now() - new Date(d.completedAt).getTime()) / 86400000);
+              if (days >= 3 && days < 5) due.push(`${sub.name}: ${l}`);
+            }
+          });
+        });
+      });
+      if (!due.length) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      box.innerHTML = `<div class="review-banner"><strong>مراجعة سريعة (بعد 3 أيام):</strong> ${due.slice(0, 3).join(' • ')}</div>`;
+    }
+
+    function bindLessonHandlers(container) {
+      container.querySelectorAll('input[data-done]').forEach(cb => {
+        cb.onchange = () => {
+          const id = cb.dataset.done;
+          const d = getLessonData(id);
+          d.done = cb.checked;
+          if (d.done) {
+            d.prior = false;
+            if (!d.completedAt) d.completedAt = new Date().toISOString();
+          } else {
+            d.completedAt = null;
+          }
+          state.lessons[id] = d;
+          save();
+          playSound('click');
+          render(true);
+        };
+      });
+
+      container.querySelectorAll('input[data-prior]').forEach(cb => {
+        cb.onchange = () => {
+          const id = cb.dataset.prior;
+          const d = getLessonData(id);
+          d.prior = cb.checked;
+          if (d.prior) {
+            d.done = false;
+            d.completedAt = null;
+            d.s1 = false; d.s2 = false; d.s3 = false;
+          }
+          state.lessons[id] = d;
+          save();
+          playSound('click');
+          render(true);
+        };
+      });
+
+      container.querySelectorAll('input[data-s]').forEach(cb => {
+        cb.onchange = () => {
+          const [id, part] = cb.dataset.s.split(':');
+          const d = getLessonData(id);
+          d[part] = cb.checked;
+          state.lessons[id] = d;
+          save();
+          playSound(d.s1 && d.s2 && d.s3 ? 'complete' : 'click');
+          render(true);
+        };
+      });
+
+      container.querySelectorAll('input[data-note]').forEach(inp => {
+        inp.onchange = () => {
+          const id = inp.dataset.note;
+          const d = getLessonData(id);
+          d.note = inp.value;
+          state.lessons[id] = d;
+          save();
+        };
+      });
+    }
+
+    function renderPriorTab(content) {
+      let html = `
+        <div class="prior-info">
+          <strong>ما سبق دراسته (قبل استخدام التطبيق):</strong>
+          علّم هنا على أي درس خلصته قبل ما تبدأ على البرنامج؛ هيظهر هنا ومش هيتحسب في الستريك أو هدف اليوم أو XP المنهج.
+        </div>
+      `;
+
+      let anyShown = false;
+      CURRICULUM.filter(isSubject).forEach(sub => {
+        let subHtml = '';
+        sub.units.forEach((u, ui) => {
+          const matches = u.lessons
+            .map((l, li) => ({ l, li, id: `${sub.id}-${ui}-${li}`, d: getLessonData(`${sub.id}-${ui}-${li}`) }))
+            .filter(({ l }) => !searchQuery || l.toLowerCase().includes(searchQuery.toLowerCase()));
+
+          if (!matches.length) return;
+          subHtml += `<div class="unit-title"><span class="${sub.isEn ? 'ltr' : ''}">${u.title}</span></div>`;
+          matches.forEach(({ l, id, d }) => {
+            subHtml += `
+              <div class="lesson ${d.prior ? 'is-prior' : ''}">
+                <div class="lesson-top">
+                  <label class="chk">
+                    <input type="checkbox" ${d.prior ? 'checked' : ''} data-prior="${id}" />
+                    <span class="lesson-title ${sub.isEn ? 'ltr' : ''}">${l}</span>
+                  </label>
+                  <div class="badges">
+                    ${d.prior ? '<span class="prior-tag">سبق دراسته</span>' : (d.done ? '<span class="xp-pill">مكتمل بالبرنامج</span>' : '')}
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+        });
+
+        if (subHtml) {
+          anyShown = true;
+          html += `<div class="prior-sub-header">${sub.name}</div>` + subHtml;
+        }
+      });
+
+      content.innerHTML = anyShown ? html : '<div style="color:var(--muted);">لا توجد دروس مطابقة للبحث.</div>';
+      bindLessonHandlers(content);
+    }
+
+    function render(checkStreakSound = false) {
+      document.body.classList.toggle('dark', state.dark);
+      document.getElementById('themeBtn').textContent = state.dark ? 'أبيض' : 'أسود';
+      document.getElementById('soundBtn').textContent = state.soundEnabled ? 'الصوت: مفعّل' : 'الصوت: صامت';
+      document.getElementById('volumeRange').value = state.volume;
+
+      const st = computeStats();
+      if (checkStreakSound && st.streak > prevStreak && st.streak > 0) {
+        playSound('streak');
+        setAudioStatus('تم تحديث الستريك');
+      }
+      prevStreak = st.streak;
+
+      const target = dailyTarget();
+      const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const todayName = dayNames[new Date().getDay()];
+
+      document.getElementById('streakVal').textContent = `${st.streak} يوم`;
+      document.getElementById('xpVal').textContent = `${st.earnedXP} / ${st.totalXP}`;
+      document.getElementById('priorCountNote').textContent = st.priorCount ? `(${st.priorCount} درس سابق مستبعد)` : '';
+      document.getElementById('dailyVal').textContent = `${st.todayDone} / ${target}`;
+      document.getElementById('dailyLbl').textContent = `هدف اليوم (${todayName})`;
+      document.getElementById('dailyBar').style.width = `${Math.min(100, (st.todayDone / target) * 100)}%`;
+
+      renderReview();
+
+      const tabsEl = document.getElementById('tabs');
+      tabsEl.innerHTML = CURRICULUM.map(s => {
+        const label = s.isPrior && st.priorCount ? `${s.name} (${st.priorCount})` : s.name;
+        return `<button class="tab ${s.id === activeTab ? 'active' : ''}" data-tab="${s.id}" type="button">${label}</button>`;
+      }).join('');
+      tabsEl.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+        playSound('click');
+        activeTab = b.dataset.tab;
+        render();
+      });
+
+      const sub = CURRICULUM.find(s => s.id === activeTab);
+      const content = document.getElementById('content');
+      const filterCard = document.getElementById('filterCard');
+      const filtersRow = document.getElementById('filters');
+
+      if (sub.isSchedule) {
+        filterCard.style.display = 'none';
+        content.innerHTML = Object.entries(state.schedule).map(([day, val]) => `
+          <div class="lesson">
+            <div class="lesson-top">
+              <strong>${day}</strong>
+              <input value="${val}" data-day="${day}" style="max-width:260px;" />
+            </div>
+          </div>
+        `).join('');
+        content.querySelectorAll('input[data-day]').forEach(inp => {
+          inp.onchange = () => { state.schedule[inp.dataset.day] = inp.value; save(); };
+        });
+        return;
+      }
+
+      if (sub.isPrior) {
+        filterCard.style.display = 'grid';
+        filtersRow.style.display = 'none';
+        renderPriorTab(content);
+        return;
+      }
+
+      filterCard.style.display = 'grid';
+      filtersRow.style.display = 'flex';
+
+      let html = '';
+      sub.units.forEach((u, ui) => {
+        const filtered = u.lessons
+          .map((l, li) => ({ l, li, id: `${sub.id}-${ui}-${li}`, d: getLessonData(`${sub.id}-${ui}-${li}`) }))
+          .filter(({ l, d }) => {
+            if (searchQuery && !l.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+            const solvedCount = [d.s1, d.s2, d.s3].filter(Boolean).length;
+            if (filterMode === 'prior') return !!d.prior;
+            if (filterMode === 'todo') return !d.done && !d.prior;
+            if (filterMode === 'solving') return d.done && !d.prior && solvedCount < 3;
+            if (filterMode === 'done') return d.done && !d.prior && solvedCount === 3;
+            return true;
+          });
+
+        if (!filtered.length) return;
+        html += `<div class="unit-title"><span class="${sub.isEn ? 'ltr' : ''}">${u.title}</span></div>`;
+        filtered.forEach(({ l, id, d }) => {
+          const xp = lessonXP(d);
+          html += `
+            <div class="lesson ${d.prior ? 'is-prior' : ''}">
+              <div class="lesson-top">
+                <label class="chk">
+                  <input type="checkbox" ${d.done ? 'checked' : ''} data-done="${id}" />
+                  <span class="lesson-title ${sub.isEn ? 'ltr' : ''}">${l}</span>
+                </label>
+                <div class="badges">
+                  ${d.prior ? '<span class="prior-tag">سبق دراسته</span>' : `<span class="xp-pill">${xp} / 100 XP</span>`}
+                </div>
+              </div>
+              ${d.done && !d.prior ? `
+                <div class="solve-box">
+                  <label class="chk"><input type="checkbox" ${d.s1 ? 'checked' : ''} data-s="${id}:s1" /> الجزء الأول: حل (30 XP)</label>
+                  <label class="chk"><input type="checkbox" ${d.s2 ? 'checked' : ''} data-s="${id}:s2" /> الجزء الثاني: حل (35 XP)</label>
+                  <label class="chk"><input type="checkbox" ${d.s3 ? 'checked' : ''} data-s="${id}:s3" /> الجزء الثالث: حل (35 XP)</label>
+                  <input class="note" placeholder="ملاحظة سريعة (صفحة الحل أو نقطة صعبة)..." value="${d.note || ''}" data-note="${id}" />
+                </div>
+              ` : ''}
+            </div>
+          `;
+        });
+      });
+
+      content.innerHTML = html || '<div style="color:var(--muted);">لا توجد دروس مطابقة للفلتر الحالي.</div>';
+      bindLessonHandlers(content);
+    }
+
+    document.getElementById('searchInput').oninput = (e) => { searchQuery = e.target.value; render(); };
+    document.querySelectorAll('#filters .btn').forEach(b => {
+      b.onclick = () => {
+        playSound('click');
+        document.querySelectorAll('#filters .btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        filterMode = b.dataset.f;
+        render();
+      };
+    });
+
+    document.getElementById('themeBtn').onclick = () => {
+      playSound('click');
+      state.dark = !state.dark;
+      save();
+      render();
+    };
+    document.getElementById('soundBtn').onclick = () => {
+      state.soundEnabled = !state.soundEnabled;
+      save();
+      if (state.soundEnabled) playSound('click', { force: true });
+      render();
+    };
+    document.getElementById('volumeRange').oninput = (e) => {
+      state.volume = Number(e.target.value);
+      save();
+      setAudioStatus(`مستوى الصوت: ${Math.round(state.volume * 100)}%`);
+    };
+
+    document.getElementById('soundFileInput').onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      const slot = document.getElementById('soundSlotSelect').value;
+      if (!file) return;
+      if (customSoundUrls[slot]) URL.revokeObjectURL(customSoundUrls[slot]);
+      customSoundUrls[slot] = URL.createObjectURL(file);
+      delete audioPool[slot];
+      setAudioStatus(`مخصص: ${slot}`);
+      playSound(slot, { force: true });
+    };
+    document.getElementById('testSoundBtn').onclick = () => {
+      const slot = document.getElementById('soundSlotSelect').value;
+      playSound(slot, { force: true });
+      setAudioStatus(`تجربة: ${slot}`);
+    };
+    document.getElementById('resetSoundBtn').onclick = () => {
+      const slot = document.getElementById('soundSlotSelect').value;
+      if (customSoundUrls[slot]) {
+        URL.revokeObjectURL(customSoundUrls[slot]);
+        delete customSoundUrls[slot];
+      }
+      delete audioPool[slot];
+      document.getElementById('soundFileInput').value = '';
+      setAudioStatus(`افتراضي: ${slot}`);
+      playSound(slot, { force: true });
+    };
+
+    let remaining = 25 * 60, interval = null;
+    const timerDisplay = document.getElementById('timerDisplay');
+    const liveDot = document.getElementById('liveDot');
+    const drawTimer = () => {
+      const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const s = String(remaining % 60).padStart(2, '0');
+      timerDisplay.textContent = `${m}:${s}`;
+    };
+    document.getElementById('presetSelect').onchange = (e) => {
+      clearInterval(interval); interval = null;
+      liveDot.classList.remove('running');
+      remaining = Number(e.target.value) * 60; drawTimer();
+    };
+    document.getElementById('startTimer').onclick = () => {
+      if (interval) return;
+      playSound('focus');
+      setAudioStatus('بدأت الجلسة');
+      liveDot.classList.add('running');
+      interval = setInterval(() => {
+        if (remaining > 0) { remaining--; drawTimer(); }
+        else {
+          clearInterval(interval); interval = null;
+          liveDot.classList.remove('running');
+          playSound('complete');
+          setAudioStatus('انتهت الجلسة');
+        }
+      }, 1000);
+    };
+    document.getElementById('resetTimer').onclick = () => {
+      playSound('click');
+      clearInterval(interval); interval = null;
+      liveDot.classList.remove('running');
+      remaining = Number(document.getElementById('presetSelect').value) * 60; drawTimer();
+    };
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    prevStreak = computeStats().streak;
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "مذاكرتي — Study Tracker v11",
+  "short_name": "مذاكرتي",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23111111'/%3E%3Ctext x='64' y='84' font-size='64' text-anchor='middle' fill='%23ffffff'%3E%D9%85%3C/text%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}
