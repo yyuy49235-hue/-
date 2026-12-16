@@ -1,0 +1,20 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.mazakarty.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.mazakarty.app'
+        minSdk 23
+        targetSdk 35
+        versionCode 11
+        versionName '11.0'
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
