@@ -1,0 +1,257 @@
+package com.mazakarty.app;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.drawable.Icon;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.os.Build;
+
+import java.util.Calendar;
+
+/** Channels, notifications and alarm scheduling shared by the activity, receiver and service. */
+final class Notifs {
+    static final String PREFS = "mz_prefs";
+    static final String ACTION_TIMER_END = "com.mazakarty.app.TIMER_END";
+    static final String ACTION_REMINDER = "com.mazakarty.app.REMINDER";
+
+    static final int ID_TIMER = 1;
+    static final int ID_RING = 2;
+    static final int ID_REMIND = 3;
+
+    private static final String CH_TIMER = "timer";
+    private static final String CH_RING = "ring";
+    private static final String CH_DONE = "done";
+    private static final String CH_FALLBACK = "fallback";
+    private static final String CH_REMIND = "reminder";
+
+    private static final int RC_TIMER = 10;
+    private static final int RC_REMIND = 20;
+    private static final int RC_OPEN = 30;
+    private static final int RC_STOP = 40;
+
+    private Notifs() {}
+
+    private static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static NotificationManager nm(Context c) {
+        return (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+    }
+
+    // ---------------------------------------------------------------- channels
+
+    static void ensureChannels(Context c) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        NotificationManager nm = nm(c);
+
+        NotificationChannel timer = new NotificationChannel(CH_TIMER, "المؤقت", NotificationManager.IMPORTANCE_LOW);
+        timer.setDescription("عدّاد تنازلي لجلسة المذاكرة");
+        timer.setShowBadge(false);
+        nm.createNotificationChannel(timer);
+
+        NotificationChannel ring = new NotificationChannel(CH_RING, "انتهاء المؤقت", NotificationManager.IMPORTANCE_HIGH);
+        ring.setSound(null, null);
+        ring.enableVibration(false);
+        nm.createNotificationChannel(ring);
+
+        NotificationChannel done = new NotificationChannel(CH_DONE, "المؤقت انتهى", NotificationManager.IMPORTANCE_DEFAULT);
+        done.setSound(null, null);
+        done.enableVibration(false);
+        nm.createNotificationChannel(done);
+
+        NotificationChannel fb = new NotificationChannel(CH_FALLBACK, "انتهاء المؤقت (نغمة النظام)", NotificationManager.IMPORTANCE_HIGH);
+        fb.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+        fb.enableVibration(true);
+        nm.createNotificationChannel(fb);
+
+        NotificationChannel rem = new NotificationChannel(CH_REMIND, "تذكير المذاكرة", NotificationManager.IMPORTANCE_DEFAULT);
+        nm.createNotificationChannel(rem);
+    }
+
+    private static Notification.Builder nb(Context c, String channel) {
+        ensureChannels(c);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(c, channel)
+                : new Notification.Builder(c);
+        return b.setSmallIcon(R.drawable.ic_stat);
+    }
+
+    static PendingIntent openApp(Context c) {
+        Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, RC_OPEN, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    static PendingIntent stopRingIntent(Context c) {
+        Intent i = new Intent(c, RingService.class)
+                .setAction(RingService.ACTION_STOP)
+                .putExtra(RingService.EXTRA_DISMISS, true);
+        return PendingIntent.getService(c, RC_STOP, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    // ---------------------------------------------------------------- alarms
+
+    private static void setExact(Context c, long at, PendingIntent pi, boolean alarmClock) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        try {
+            boolean can = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+            if (can) {
+                if (alarmClock) {
+                    am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, openApp(c)), pi);
+                } else {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                }
+                return;
+            }
+        } catch (SecurityException ignored) {
+            // fall through to the inexact alarm
+        }
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+    }
+
+    private static PendingIntent timerPi(Context c) {
+        Intent i = new Intent(c, AlarmReceiver.class).setAction(ACTION_TIMER_END);
+        return PendingIntent.getBroadcast(c, RC_TIMER, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private static PendingIntent reminderPi(Context c) {
+        Intent i = new Intent(c, AlarmReceiver.class).setAction(ACTION_REMINDER);
+        return PendingIntent.getBroadcast(c, RC_REMIND, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    // ---------------------------------------------------------------- timer
+
+    static void startTimer(Context c, long endAt, String title, String endTitle, String endText) {
+        prefs(c).edit()
+                .putLong("timer_end", endAt)
+                .putString("timer_title", title)
+                .putString("end_title", endTitle)
+                .putString("end_text", endText)
+                .apply();
+        setExact(c, endAt, timerPi(c), true);
+        postTimerNotification(c, endAt, title);
+    }
+
+    /** Re-creates the alarm and the countdown notification from saved state (boot, permission result). */
+    static void restoreTimer(Context c) {
+        SharedPreferences p = prefs(c);
+        long end = p.getLong("timer_end", 0);
+        if (end > System.currentTimeMillis() + 500) {
+            setExact(c, end, timerPi(c), true);
+            postTimerNotification(c, end, p.getString("timer_title", "مؤقت المذاكرة"));
+        } else if (end > 0) {
+            clearTimerState(c);
+        }
+    }
+
+    static void cancelTimer(Context c) {
+        ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).cancel(timerPi(c));
+        clearTimerState(c);
+    }
+
+    /** Forget the saved timer and remove its countdown notification (the alarm already fired or was cancelled). */
+    static void clearTimerState(Context c) {
+        prefs(c).edit().remove("timer_end").remove("timer_title").apply();
+        nm(c).cancel(ID_TIMER);
+    }
+
+    private static void postTimerNotification(Context c, long endAt, String title) {
+        Notification.Builder b = nb(c, CH_TIMER)
+                .setContentTitle(title)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(true)
+                .setWhen(endAt)
+                .setCategory(Notification.CATEGORY_PROGRESS)
+                .setContentIntent(openApp(c));
+        if (Build.VERSION.SDK_INT >= 24) {
+            b.setUsesChronometer(true).setChronometerCountDown(true).setContentText("متبقي حتى نهاية الجلسة");
+        } else {
+            b.setContentText("المؤقت شغال");
+        }
+        nm(c).notify(ID_TIMER, b.build());
+    }
+
+    // ---------------------------------------------------------------- ringing
+
+    static Notification ringNotification(Context c, String title, String text) {
+        Notification.Action stop = new Notification.Action.Builder(
+                Icon.createWithResource(c, R.drawable.ic_stat), "إيقاف", stopRingIntent(c)).build();
+        Notification.Builder b = nb(c, CH_RING)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setOngoing(true)
+                .setContentIntent(openApp(c))
+                .addAction(stop);
+        if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH);
+        return b.build();
+    }
+
+    static Notification doneNotification(Context c, String title, String text) {
+        return nb(c, CH_DONE)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setAutoCancel(true)
+                .setContentIntent(openApp(c))
+                .build();
+    }
+
+    /** Used only if the ringing service cannot start: the channel plays the system alarm tone. */
+    static void postFallback(Context c, String title, String text) {
+        Notification.Builder b = nb(c, CH_FALLBACK)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setAutoCancel(true)
+                .setContentIntent(openApp(c));
+        if (Build.VERSION.SDK_INT < 26) {
+            Uri tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            b.setSound(tone).setDefaults(Notification.DEFAULT_VIBRATE).setPriority(Notification.PRIORITY_HIGH);
+        }
+        nm(c).notify(ID_RING, b.build());
+    }
+
+    // ---------------------------------------------------------------- daily reminder
+
+    static void setReminder(Context c, boolean on, int hour, int minute) {
+        prefs(c).edit().putBoolean("rem_on", on).putInt("rem_h", hour).putInt("rem_m", minute).apply();
+        if (on) {
+            scheduleReminder(c);
+        } else {
+            ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).cancel(reminderPi(c));
+        }
+    }
+
+    static void scheduleReminder(Context c) {
+        SharedPreferences p = prefs(c);
+        if (!p.getBoolean("rem_on", false)) return;
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, p.getInt("rem_h", 18));
+        cal.set(Calendar.MINUTE, p.getInt("rem_m", 0));
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        if (cal.getTimeInMillis() <= System.currentTimeMillis() + 1000) cal.add(Calendar.DAY_OF_YEAR, 1);
+        setExact(c, cal.getTimeInMillis(), reminderPi(c), false);
+    }
+
+    static void postReminder(Context c) {
+        Notification n = nb(c, CH_REMIND)
+                .setContentTitle("مذاكرتي")
+                .setContentText("جه ميعاد المذاكرة، ابدأ جلستك دلوقتي")
+                .setAutoCancel(true)
+                .setContentIntent(openApp(c))
+                .build();
+        nm(c).notify(ID_REMIND, n);
+    }
+}

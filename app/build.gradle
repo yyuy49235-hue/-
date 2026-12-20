@@ -22,8 +22,8 @@ android {
         applicationId 'com.mazakarty.app'
         minSdk 23
         targetSdk 35
-        versionCode 12
-        versionName '11.1'
+        versionCode 13
+        versionName '11.2'
     }
 }
 

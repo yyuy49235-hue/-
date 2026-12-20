@@ -3,42 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#111111" />
+  <meta name="theme-color" content="#26302b" />
   <link rel="manifest" href="manifest.json" />
   <title>مذاكرتي — Study Tracker</title>
   <style>
     :root {
-      --bg: #f6f6f6;
-      --surface: #ffffff;
-      --surface-2: #f2f2f2;
-      --surface-3: #e8e8e8;
-      --text: #111111;
-      --muted: #666666;
-      --accent: #111111;
+      --bg: #f3f1ec;
+      --surface: #fbfaf7;
+      --surface-2: #f0ede6;
+      --surface-3: #e6e2d9;
+      --text: #2b2a28;
+      --muted: #6f6b63;
+      --accent: #4a6b5d;
       --accent-contrast: #ffffff;
-      --accent-soft: #ebebeb;
-      --border: #dcdcdc;
-      --border-strong: #111111;
-      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.07);
-      --focus-ring: rgba(17, 17, 17, 0.16);
+      --accent-soft: #e3ebe5;
+      --border: #ddd8cc;
+      --border-strong: #8a9a90;
+      --shadow-sm: 0 2px 8px rgba(43, 42, 40, 0.05);
+      --shadow-md: 0 8px 22px rgba(43, 42, 40, 0.08);
+      --focus-ring: rgba(74, 107, 93, 0.22);
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --c-arabic: #c28a5c;
+      --c-english: #5f87b0;
+      --c-social: #8a7fb8;
+      --c-science: #5f9e8a;
+      --c-math: #c0707a;
     }
     body.dark {
-      --bg: #090909;
-      --surface: #131313;
-      --surface-2: #1b1b1b;
-      --surface-3: #242424;
-      --text: #f5f5f5;
-      --muted: #9e9e9e;
-      --accent: #f5f5f5;
-      --accent-contrast: #0b0b0b;
-      --accent-soft: #222222;
-      --border: #2a2a2a;
-      --border-strong: #f5f5f5;
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.5);
-      --focus-ring: rgba(245, 245, 245, 0.18);
+      --bg: #14171a;
+      --surface: #1b1f23;
+      --surface-2: #232830;
+      --surface-3: #2c323b;
+      --text: #e8e6e1;
+      --muted: #9aa0a6;
+      --accent: #8fb5a2;
+      --accent-contrast: #0f1a15;
+      --accent-soft: #26332d;
+      --border: #2f353d;
+      --border-strong: #6f8f7e;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.42);
+      --focus-ring: rgba(143, 181, 162, 0.25);
+      --c-arabic: #d9a679;
+      --c-english: #86abd1;
+      --c-social: #aaa0d6;
+      --c-science: #7fc3ae;
+      --c-math: #dd909a;
     }
     * { box-sizing: border-box; }
     body {
@@ -68,7 +78,7 @@
       transition: transform 0.25s var(--ease-spring), background-color 0.25s;
     }
     .brand:hover .brand-mark { transform: rotate(-6deg) scale(1.06); }
-    header h1 { margin: 0; font-size: 1.12rem; letter-spacing: -0.01em; }
+    header h1 { margin: 0; font-size: 1.12rem; }
 
     .btn {
       background: var(--surface-2); color: var(--text);
@@ -120,15 +130,21 @@
 
     .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
     .tab {
+      position: relative; overflow: hidden; flex: 0 0 auto;
       white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-weight: 600;
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
       cursor: pointer; font-size: 0.88rem;
-      transition: transform 0.18s var(--ease-spring), background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+      transition: transform 0.18s var(--ease-spring), background-color 0.2s, border-color 0.2s, box-shadow 0.2s, color 0.2s;
+    }
+    .tab[style*="--p"]::after {
+      content: ""; position: absolute; bottom: 2px; right: 16%; left: 16%; height: 3px; border-radius: 3px;
+      background: linear-gradient(to left, var(--tc) var(--p), var(--surface-3) var(--p));
+      opacity: 0.9;
     }
     .tab:hover { border-color: var(--border-strong); transform: translateY(-1px); }
     .tab:active { transform: scale(0.96); }
     .tab.active {
-      background: var(--accent); color: var(--accent-contrast); border-color: var(--accent);
+      background: var(--accent-soft); color: var(--text); border-color: var(--accent);
       box-shadow: var(--shadow-sm);
     }
 
@@ -170,8 +186,8 @@
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 12px; padding: 11px 12px; margin-bottom: 8px;
       transition: transform 0.2s var(--ease-spring), border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
-      animation: itemEnter 0.26s var(--ease-spring) both;
     }
+    .lesson.enter { animation: itemEnter 0.32s var(--ease-spring) both; animation-delay: calc(var(--i, 0) * 24ms); }
     .lesson:hover {
       border-color: var(--border-strong);
       box-shadow: var(--shadow-sm);
@@ -221,24 +237,23 @@
     .chk input[type="checkbox"]:checked {
       background-color: var(--accent);
       border-color: var(--accent);
-      animation: checkPop 0.26s var(--ease-spring);
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.2 8.4L6.5 11.7L13 4.6' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     }
+    .chk input[type="checkbox"].fresh:checked { animation: checkPop 0.28s var(--ease-spring); }
     body.dark .chk input[type="checkbox"]:checked {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.2 8.4L6.5 11.7L13 4.6' stroke='%230b0b0b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.2 8.4L6.5 11.7L13 4.6' stroke='%230f1a15' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     }
 
     .solve-box {
       margin-top: 10px; padding-top: 10px;
       border-top: 1px dashed var(--border);
       display: grid; gap: 7px;
-      animation: expandIn 0.22s var(--ease-spring);
     }
+    .solve-box.pop { animation: expandIn 0.24s var(--ease-spring); }
     .note { margin-top: 4px; font-size: 0.82rem; }
     .review-banner {
       background: var(--accent-soft); border: 1.5px solid var(--border-strong);
       border-radius: 12px; padding: 10px 12px; font-size: 0.88rem;
-      animation: itemEnter 0.25s var(--ease-spring);
     }
     .prior-info {
       background: var(--surface-2); border: 1.5px solid var(--border-strong);
@@ -262,6 +277,31 @@
     .live-dot.running { display: inline-block; animation: pulseDot 1.2s infinite ease-in-out; }
     .audio-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
     .audio-status { font-size: 0.78rem; color: var(--muted); }
+
+    /* ---- لمسات الحركة والتقدّم (لا تغيّر أماكن العناصر) ---- */
+    @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes valBump { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    main > .card { animation: cardIn 0.5s var(--ease-spring) both; }
+    main > .card:nth-child(2) { animation-delay: 0.04s; }
+    main > .card:nth-child(3) { animation-delay: 0.08s; }
+    main > .card:nth-child(4) { animation-delay: 0.12s; }
+    main > .card:nth-child(5) { animation-delay: 0.16s; }
+    main > .card:nth-child(6) { animation-delay: 0.2s; }
+    .stat .val.bump { animation: valBump 0.4s var(--ease-spring); }
+    .lesson, .stat, input, select, textarea, .btn, .xp-pill { transition-property: transform, background-color, border-color, box-shadow, color; transition-duration: 0.22s; }
+    #content { position: relative; overflow: hidden; }
+    #content[data-bar="1"]::before {
+      content: ""; position: absolute; top: 0; right: 0; height: 4px; width: var(--p, 0%);
+      background: var(--tc, var(--accent)); border-radius: 0 0 0 4px;
+      transition: width 0.6s var(--ease-spring), background-color 0.3s;
+    }
+    #content[data-bar="1"]::after {
+      content: attr(data-p); position: absolute; top: 6px; left: 12px;
+      font-size: 0.68rem; line-height: 1; color: var(--muted); direction: ltr; font-variant-numeric: tabular-nums;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -353,6 +393,30 @@
           <button class="btn" id="resetSoundBtn" type="button">افتراضي</button>
           <input type="range" id="volumeRange" min="0" max="1" step="0.05" value="0.7" style="width:95px;" title="مستوى الصوت" />
         </div>
+      </div>
+    </section>
+
+    <section class="card controls" id="alertsCard" style="display:none;">
+      <div class="audio-row">
+        <strong>التنبيهات والتذكير</strong>
+        <span class="audio-status" id="alertStatus"></span>
+      </div>
+      <div class="audio-row">
+        <label class="chk"><input type="checkbox" id="reminderOn" /> تذكير مذاكرة يومي</label>
+        <input type="time" id="reminderTime" value="18:00" style="width:auto;" />
+      </div>
+      <div class="audio-row">
+        <strong>نغمة انتهاء المؤقت</strong>
+        <span class="audio-status" id="ringName">نغمة النظام</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn" id="pickRingBtn" type="button">اختيار نغمة</button>
+        <button class="btn" id="testRingBtn" type="button">تجربة</button>
+        <button class="btn" id="resetRingBtn" type="button">افتراضية</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn" id="notifSettingsBtn" type="button">إعدادات الإشعارات</button>
+        <button class="btn" id="batteryBtn" type="button">السماح بالعمل في الخلفية</button>
       </div>
     </section>
 
@@ -647,6 +711,7 @@
     state.lessons = state.lessons || {};
     state.dark = !!state.dark;
     state.soundEnabled = state.soundEnabled !== false;
+    state.reminder = state.reminder && typeof state.reminder === 'object' ? state.reminder : { on: false, time: '18:00' };
     state.volume = typeof state.volume === 'number' ? state.volume : 0.7;
     state.schedule = state.schedule || {
       'السبت': 'درس واحد (حد أدنى)',
@@ -710,6 +775,22 @@
     let filterMode = 'all';
     let searchQuery = '';
     let prevStreak = 0;
+    let animateNext = false, justKey = null, justOpened = null;
+    const fr = k => (k === justKey ? 'fresh' : '');
+    function setText(id, v) {
+      const el = document.getElementById(id);
+      if (el.textContent === v) return;
+      el.textContent = v;
+      el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+    }
+    function playEnter(content) {
+      if (!animateNext) return;
+      animateNext = false;
+      content.querySelectorAll('.lesson').forEach((el, i) => {
+        el.style.setProperty('--i', Math.min(i, 10));
+        el.classList.add('enter');
+      });
+    }
 
     function localDayKey(date = new Date()) {
       const y = date.getFullYear();
@@ -735,9 +816,11 @@
     function computeStats() {
       let totalLessons = 0, totalXP = 0, earnedXP = 0, todayDone = 0, priorCount = 0;
       const byDay = {};
+      const bySub = {};
       const tKey = todayKey();
 
       CURRICULUM.filter(isSubject).forEach(sub => {
+        const sp = bySub[sub.id] = { done: 0, total: 0 };
         sub.units.forEach((u, ui) => {
           u.lessons.forEach(({ id }) => {
             const d = getLessonData(id);
@@ -746,6 +829,8 @@
               return; // مستبعد بالكامل من الستريك وXP وهدف اليوم
             }
             totalLessons++;
+            sp.total++;
+            if (d.done) sp.done++;
             totalXP += 100;
             earnedXP += lessonXP(d);
             if (d.done && d.completedAt) {
@@ -767,7 +852,7 @@
         if ((byDay[key] || 0) >= req) streak++;
         else if (i > 0) break;
       }
-      return { totalLessons, totalXP, earnedXP, todayDone, streak, priorCount };
+      return { totalLessons, totalXP, earnedXP, todayDone, streak, priorCount, bySub };
     }
 
     const noon = x => { const d = new Date(x); d.setHours(12, 0, 0, 0); return d; };
@@ -786,9 +871,10 @@
           });
         });
       });
-      if (!due.length) { box.style.display = 'none'; return; }
+      if (!due.length) { box.style.display = 'none'; box.dataset.sig = ''; return; }
       box.style.display = 'block';
-      box.innerHTML = `<div class="review-banner"><strong>مراجعة سريعة (من 3 إلى 7 أيام):</strong> ${due.join(' • ')}</div>`;
+      const html = `<div class="review-banner"><strong>مراجعة سريعة (من 3 إلى 7 أيام):</strong> ${due.join(' • ')}</div>`;
+      if (box.dataset.sig !== html) { box.dataset.sig = html; box.innerHTML = html; }
     }
 
     function bindLessonHandlers(container) {
@@ -797,6 +883,7 @@
           const id = cb.dataset.done;
           const d = getLessonData(id);
           d.done = cb.checked;
+          justKey = id; justOpened = d.done ? id : null;
           if (d.done) {
             d.prior = false;
             if (!d.completedAt) d.completedAt = new Date().toISOString();
@@ -815,6 +902,7 @@
           const id = cb.dataset.prior;
           const d = getLessonData(id);
           d.prior = cb.checked;
+          justKey = id;
           state.lessons[id] = d;
           save();
           playSound('click');
@@ -825,6 +913,7 @@
       container.querySelectorAll('input[data-s]').forEach(cb => {
         cb.onchange = () => {
           const [id, part] = cb.dataset.s.split(':');
+          justKey = cb.dataset.s;
           const d = getLessonData(id);
           d[part] = cb.checked;
           state.lessons[id] = d;
@@ -868,7 +957,7 @@
               <div class="lesson ${d.prior ? 'is-prior' : ''}">
                 <div class="lesson-top">
                   <label class="chk">
-                    <input type="checkbox" ${d.prior ? 'checked' : ''} data-prior="${id}" />
+                    <input type="checkbox" class="${fr(id)}" ${d.prior ? 'checked' : ''} data-prior="${id}" />
                     <span class="lesson-title ${sub.isEn ? 'ltr' : ''}">${l}</span>
                   </label>
                   <div class="badges">
@@ -907,10 +996,10 @@
       const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
       const todayName = dayNames[new Date().getDay()];
 
-      document.getElementById('streakVal').textContent = `${st.streak} يوم`;
-      document.getElementById('xpVal').textContent = `${st.earnedXP} / ${st.totalXP}`;
+      setText('streakVal', `${st.streak} يوم`);
+      setText('xpVal', `${st.earnedXP} / ${st.totalXP}`);
       document.getElementById('priorCountNote').textContent = st.priorCount ? `(${st.priorCount} درس سابق مستبعد)` : '';
-      document.getElementById('dailyVal').textContent = `${st.todayDone} / ${target}`;
+      setText('dailyVal', `${st.todayDone} / ${target}`);
       document.getElementById('dailyLbl').textContent = `هدف اليوم (${todayName})`;
       document.getElementById('dailyBar').style.width = `${Math.min(100, (st.todayDone / target) * 100)}%`;
 
@@ -919,16 +1008,32 @@
       const tabsEl = document.getElementById('tabs');
       tabsEl.innerHTML = CURRICULUM.map(s => {
         const label = s.isPrior && st.priorCount ? `${s.name} (${st.priorCount})` : s.name;
-        return `<button class="tab ${s.id === activeTab ? 'active' : ''}" data-tab="${s.id}" type="button">${label}</button>`;
+        let bar = '';
+        if (isSubject(s)) {
+          const sp = st.bySub[s.id] || { done: 0, total: 0 };
+          bar = ` style="--p:${sp.total ? Math.round(sp.done / sp.total * 100) : 0}%;--tc:var(--c-${s.id})"`;
+        }
+        return `<button class="tab ${s.id === activeTab ? 'active' : ''}" data-tab="${s.id}" type="button"${bar}>${label}</button>`;
       }).join('');
       tabsEl.querySelectorAll('.tab').forEach(b => b.onclick = () => {
         playSound('click');
         activeTab = b.dataset.tab;
+        animateNext = true;
         render();
       });
 
       const sub = CURRICULUM.find(s => s.id === activeTab);
       const content = document.getElementById('content');
+      if (isSubject(sub)) {
+        const sp = st.bySub[sub.id] || { done: 0, total: 0 };
+        const pct = sp.total ? Math.round(sp.done / sp.total * 100) : 0;
+        content.dataset.bar = '1';
+        content.dataset.p = `${sp.done}/${sp.total} · ${pct}%`;
+        content.style.setProperty('--p', `${pct}%`);
+        content.style.setProperty('--tc', `var(--c-${sub.id})`);
+      } else {
+        content.dataset.bar = '0';
+      }
       const filterCard = document.getElementById('filterCard');
       const filtersRow = document.getElementById('filters');
 
@@ -945,6 +1050,7 @@
         content.querySelectorAll('input[data-day]').forEach(inp => {
           inp.onchange = () => { state.schedule[inp.dataset.day] = inp.value; save(); };
         });
+        animateNext = false;
         return;
       }
 
@@ -952,6 +1058,8 @@
         filterCard.style.display = 'grid';
         filtersRow.style.display = 'none';
         renderPriorTab(content);
+        playEnter(content);
+        justKey = null; justOpened = null;
         return;
       }
 
@@ -980,7 +1088,7 @@
             <div class="lesson ${d.prior ? 'is-prior' : ''}">
               <div class="lesson-top">
                 <label class="chk">
-                  <input type="checkbox" ${d.done ? 'checked' : ''} data-done="${id}" />
+                  <input type="checkbox" class="${fr(id)}" ${d.done ? 'checked' : ''} data-done="${id}" />
                   <span class="lesson-title ${sub.isEn ? 'ltr' : ''}">${l}</span>
                 </label>
                 <div class="badges">
@@ -988,10 +1096,10 @@
                 </div>
               </div>
               ${d.done && !d.prior ? `
-                <div class="solve-box">
-                  <label class="chk"><input type="checkbox" ${d.s1 ? 'checked' : ''} data-s="${id}:s1" /> الجزء الأول: حل (30 XP)</label>
-                  <label class="chk"><input type="checkbox" ${d.s2 ? 'checked' : ''} data-s="${id}:s2" /> الجزء الثاني: حل (35 XP)</label>
-                  <label class="chk"><input type="checkbox" ${d.s3 ? 'checked' : ''} data-s="${id}:s3" /> الجزء الثالث: حل (35 XP)</label>
+                <div class="solve-box ${id === justOpened ? 'pop' : ''}">
+                  <label class="chk"><input type="checkbox" class="${fr(id + ':s1')}" ${d.s1 ? 'checked' : ''} data-s="${id}:s1" /> الجزء الأول: حل (30 XP)</label>
+                  <label class="chk"><input type="checkbox" class="${fr(id + ':s2')}" ${d.s2 ? 'checked' : ''} data-s="${id}:s2" /> الجزء الثاني: حل (35 XP)</label>
+                  <label class="chk"><input type="checkbox" class="${fr(id + ':s3')}" ${d.s3 ? 'checked' : ''} data-s="${id}:s3" /> الجزء الثالث: حل (35 XP)</label>
                   <input class="note" placeholder="ملاحظة سريعة (صفحة الحل أو نقطة صعبة)..." value="${escapeHtml(d.note)}" data-note="${id}" />
                 </div>
               ` : ''}
@@ -1002,6 +1110,8 @@
 
       content.innerHTML = html || '<div style="color:var(--muted);">لا توجد دروس مطابقة للفلتر الحالي.</div>';
       bindLessonHandlers(content);
+      playEnter(content);
+      justKey = null; justOpened = null;
     }
 
     document.getElementById('searchInput').oninput = (e) => { searchQuery = e.target.value; render(); };
@@ -1011,6 +1121,7 @@
         document.querySelectorAll('#filters .btn').forEach(x => x.classList.remove('active'));
         b.classList.add('active');
         filterMode = b.dataset.f;
+        animateNext = true;
         render();
       };
     });
@@ -1076,47 +1187,135 @@
       } catch { setAudioStatus('النسخة غير صالحة'); alert('النسخة غير صالحة'); }
     };
 
+    const bridge = window.AndroidBridge || null;
     const BREAKS = { 25: 5, 50: 10, 15: 3 };
-    let phase = 'focus', remaining = 25 * 60, endAt = 0, interval = null;
+    const TIMER_KEY = 'study_timer_v1';
+    let phase = 'focus', remaining = 25 * 60, endAt = 0, interval = null, ringing = false;
     const timerDisplay = document.getElementById('timerDisplay');
     const liveDot = document.getElementById('liveDot');
-    const preset = () => Number(document.getElementById('presetSelect').value);
+    const presetEl = document.getElementById('presetSelect');
+    const preset = () => Number(presetEl.value);
+    const phaseSeconds = ph => (ph === 'focus' ? preset() : BREAKS[preset()]) * 60;
     const drawTimer = () => {
       const m = String(Math.floor(remaining / 60)).padStart(2, '0');
       const s = String(remaining % 60).padStart(2, '0');
       timerDisplay.textContent = `${m}:${s}`;
     };
-    function stopTimer() {
+    function persistTimer() {
+      try { localStorage.setItem(TIMER_KEY, JSON.stringify({ phase, preset: preset(), endAt: interval ? endAt : 0 })); } catch {}
+    }
+    function stopTicking() {
       clearInterval(interval); interval = null;
       liveDot.classList.remove('running');
     }
+    function startTicking() {
+      liveDot.classList.add('running');
+      interval = setInterval(tick, 500);
+    }
     function resetPomodoro() {
-      stopTimer(); phase = 'focus'; remaining = preset() * 60; drawTimer();
+      stopTicking();
+      if (bridge) { try { bridge.cancelTimer(); } catch {} }
+      phase = 'focus'; remaining = phaseSeconds('focus');
+      persistTimer(); drawTimer();
+    }
+    // live=true: انتهت الآن والتطبيق مفتوح (الرنين يتولاه النظام إن وُجد)، false: انتهت والتطبيق مغلق
+    function finishPhase(live) {
+      const wasFocus = phase === 'focus';
+      phase = wasFocus ? 'break' : 'focus';
+      remaining = phaseSeconds(phase);
+      persistTimer(); drawTimer();
+      setAudioStatus(wasFocus ? 'وقت الراحة، اضغط ابدأ' : 'انتهت الراحة');
+      if (!live) return;
+      if (bridge) ringing = true;
+      else playSound(wasFocus ? 'break' : 'complete');
     }
     function tick() {
       remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
       drawTimer();
       if (remaining > 0) return;
-      stopTimer();
-      if (phase === 'focus') {
-        phase = 'break'; remaining = BREAKS[preset()] * 60;
-        playSound('break'); setAudioStatus('وقت الراحة، اضغط ابدأ');
-      } else {
-        phase = 'focus'; remaining = preset() * 60;
-        playSound('complete'); setAudioStatus('انتهت الراحة');
-      }
-      drawTimer();
+      stopTicking();
+      finishPhase(true);
     }
     document.getElementById('startTimer').onclick = () => {
       if (interval) return;
       if (phase === 'focus') { playSound('focus'); setAudioStatus('بدأت الجلسة'); }
       endAt = Date.now() + remaining * 1000;
-      liveDot.classList.add('running');
-      interval = setInterval(tick, 500);
+      startTicking();
+      persistTimer();
+      if (bridge) {
+        try {
+          bridge.requestNotifPermission();
+          const focus = phase === 'focus';
+          bridge.startTimer(String(endAt), focus ? 'وقت التركيز' : 'وقت الراحة',
+            focus ? 'انتهى وقت التركيز' : 'انتهت الراحة',
+            focus ? `خد راحة ${BREAKS[preset()]} دقايق` : 'ارجع للمذاكرة');
+        } catch {}
+      }
     };
     document.getElementById('resetTimer').onclick = () => { playSound('click'); resetPomodoro(); };
-    document.getElementById('presetSelect').onchange = resetPomodoro;
+    presetEl.onchange = resetPomodoro;
     document.addEventListener('visibilitychange', () => { if (!document.hidden && interval) tick(); });
+    // أي لمسة تسكّت الرنين لو التطبيق مفتوح وقت انتهاء المؤقت
+    document.addEventListener('pointerdown', () => {
+      if (ringing && bridge) { ringing = false; try { bridge.stopRing(); } catch {} }
+    }, true);
+
+    function restoreTimer() {
+      let t = null;
+      try { t = JSON.parse(localStorage.getItem(TIMER_KEY) || 'null'); } catch {}
+      if (!t) return;
+      if (BREAKS[t.preset]) presetEl.value = String(t.preset);
+      phase = t.phase === 'break' ? 'break' : 'focus';
+      remaining = phaseSeconds(phase);
+      if (t.endAt > Date.now()) { endAt = t.endAt; startTicking(); tick(); }
+      else if (t.endAt > 0) finishPhase(false);
+      drawTimer();
+    }
+    restoreTimer();
+
+    // ---- التنبيهات (تظهر داخل تطبيق أندرويد فقط)
+    if (bridge) {
+      const $ = id => document.getElementById(id);
+      $('alertsCard').style.display = 'grid';
+      $('reminderOn').checked = !!state.reminder.on;
+      $('reminderTime').value = state.reminder.time || '18:00';
+
+      const applyReminder = () => {
+        const [h, m] = (state.reminder.time || '18:00').split(':').map(Number);
+        try { bridge.setReminder(!!state.reminder.on, h || 0, m || 0); } catch {}
+      };
+      window.refreshAlerts = () => {
+        let notif = true, bat = true, ring = '';
+        try { notif = bridge.notifEnabled(); bat = bridge.batteryOk(); ring = bridge.ringtoneName(); } catch {}
+        $('ringName').textContent = ring || 'نغمة النظام';
+        $('batteryBtn').style.display = bat ? 'none' : '';
+        $('notifSettingsBtn').style.display = notif ? 'none' : '';
+        $('alertStatus').textContent = !notif ? 'الإشعارات مقفولة'
+          : state.reminder.on ? `التذكير الساعة ${state.reminder.time}` : '';
+      };
+      window.onRingtonePicked = (name, ok) => {
+        window.refreshAlerts();
+        setAudioStatus(ok ? 'تم حفظ النغمة' : 'تعذر حفظ النغمة (الحد الأقصى 25 ميجا)');
+      };
+      $('reminderOn').onchange = e => {
+        state.reminder.on = e.target.checked; save();
+        if (state.reminder.on) { try { bridge.requestNotifPermission(); } catch {} }
+        applyReminder(); window.refreshAlerts();
+      };
+      $('reminderTime').onchange = e => {
+        if (!e.target.value) { e.target.value = state.reminder.time; return; }
+        state.reminder.time = e.target.value; save();
+        applyReminder(); window.refreshAlerts();
+      };
+      $('pickRingBtn').onclick = () => { try { bridge.pickRingtone(); } catch {} };
+      $('testRingBtn').onclick = () => { try { bridge.requestNotifPermission(); bridge.testRing(); } catch {} };
+      $('resetRingBtn').onclick = () => { try { bridge.clearRingtone(); } catch {} window.refreshAlerts(); };
+      $('notifSettingsBtn').onclick = () => { try { bridge.openNotifSettings(); } catch {} };
+      $('batteryBtn').onclick = () => { try { bridge.openBatterySettings(); } catch {} };
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) window.refreshAlerts(); });
+      applyReminder();
+      window.refreshAlerts();
+    }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     Object.keys(DEFAULT_SOUNDS).forEach(async slot => {
