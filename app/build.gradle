@@ -6,12 +6,24 @@ android {
     namespace 'com.mazakarty.app'
     compileSdk 35
 
+    signingConfigs {
+        debug {
+            def ks = System.getenv('RUNNER_TEMP')
+            if (ks != null) {
+                storeFile file("$ks/release.jks")
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'mazakarty'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
     defaultConfig {
         applicationId 'com.mazakarty.app'
         minSdk 23
         targetSdk 35
-        versionCode 11
-        versionName '11.0'
+        versionCode 12
+        versionName '11.1'
     }
 }
 

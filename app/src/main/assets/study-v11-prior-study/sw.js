@@ -1,4 +1,4 @@
-const CACHE_NAME = 'study-pwa-v7-clean-bw';
+const CACHE_NAME = 'study-v11-1';
 const ASSETS = [
   './',
   './index.html',

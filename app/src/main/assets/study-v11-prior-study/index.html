@@ -355,6 +355,15 @@
         </div>
       </div>
     </section>
+
+    <section class="card controls" id="backupCard">
+      <strong>نسخة احتياطية</strong>
+      <textarea id="backupBox" rows="4" style="width:100%;direction:ltr;" placeholder="اضغط تصدير وانسخ النص، أو الصق نسخة واضغط استيراد"></textarea>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" id="exportBtn" type="button">تصدير</button>
+        <button class="btn" id="importBtn" type="button">استيراد</button>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -365,59 +374,59 @@
           {
             title: 'أولاً: القراءة والنصوص — الوحدة الأولى: قيم تحمي شبابنا',
             lessons: [
-              'نص استماع: آداب التعامل مع الوالدين',
-              'نص قراءة: أغلى من الذهب',
-              'نص قراءة: الصداقة',
-              'نص شعري: تحية للشباب',
-              'امتحان على الوحدة الأولى من كتاب الوزارة'
+              { id: 'arabic-0-0', title: 'نص استماع: آداب التعامل مع الوالدين' },
+              { id: 'arabic-0-1', title: 'نص قراءة: أغلى من الذهب' },
+              { id: 'arabic-0-2', title: 'نص قراءة: الصداقة' },
+              { id: 'arabic-0-3', title: 'نص شعري: تحية للشباب' },
+              { id: 'arabic-0-4', title: 'امتحان على الوحدة الأولى من كتاب الوزارة' }
             ]
           },
           {
             title: 'أولاً: القراءة والنصوص — الوحدة الثانية: نحو وتفكير سليم',
             lessons: [
-              'نص استماع: ثمرة القراءة',
-              'نص قراءة: أفضل نعم',
-              'نص قراءة: خير جليس',
-              'نص شعري: تاج الفضاء',
-              'امتحان على الوحدة الثانية من كتاب الوزارة'
+              { id: 'arabic-1-0', title: 'نص استماع: ثمرة القراءة' },
+              { id: 'arabic-1-1', title: 'نص قراءة: أفضل نعم' },
+              { id: 'arabic-1-2', title: 'نص قراءة: خير جليس' },
+              { id: 'arabic-1-3', title: 'نص شعري: تاج الفضاء' },
+              { id: 'arabic-1-4', title: 'امتحان على الوحدة الثانية من كتاب الوزارة' }
             ]
           },
           {
             title: 'أولاً: القراءة والنصوص — الوحدة الثالثة: أنا والمستقبل',
             lessons: [
-              'نص استماع: بناء المستقبل في عصر الآلة',
-              'نص قراءة: حرفتك بين يديك',
-              'نص قراءة: مستقبل مصر في الزراعة',
-              'نص شعري: اصنع بيدك مجدك',
-              'امتحان على الوحدة الثالثة من كتاب الوزارة'
+              { id: 'arabic-2-0', title: 'نص استماع: بناء المستقبل في عصر الآلة' },
+              { id: 'arabic-2-1', title: 'نص قراءة: حرفتك بين يديك' },
+              { id: 'arabic-2-2', title: 'نص قراءة: مستقبل مصر في الزراعة' },
+              { id: 'arabic-2-3', title: 'نص شعري: اصنع بيدك مجدك' },
+              { id: 'arabic-2-4', title: 'امتحان على الوحدة الثالثة من كتاب الوزارة' }
             ]
           },
           {
             title: 'ثانياً: النحو',
             lessons: [
-              'اسم الفعل',
-              'اسم المفعول',
-              'صيغة المبالغة',
-              'اسم المكان',
-              'اسم الزمان',
-              'اسم الآلة',
-              'امتحان شامل على النحو'
+              { id: 'arabic-3-0', title: 'اسم الفعل' },
+              { id: 'arabic-3-1', title: 'اسم المفعول' },
+              { id: 'arabic-3-2', title: 'صيغة المبالغة' },
+              { id: 'arabic-3-3', title: 'اسم المكان' },
+              { id: 'arabic-3-4', title: 'اسم الزمان' },
+              { id: 'arabic-3-5', title: 'اسم الآلة' },
+              { id: 'arabic-3-6', title: 'امتحان شامل على النحو' }
             ]
           },
           {
             title: 'ثالثاً: الإملاء',
             lessons: [
-              'الألف اللينة في الأسماء والأفعال',
-              'الهمزة في بداية الكلمة ووسطها',
-              'الهمزة المتطرفة',
-              'امتحان شامل على الإملاء'
+              { id: 'arabic-4-0', title: 'الألف اللينة في الأسماء والأفعال' },
+              { id: 'arabic-4-1', title: 'الهمزة في بداية الكلمة ووسطها' },
+              { id: 'arabic-4-2', title: 'الهمزة المتطرفة' },
+              { id: 'arabic-4-3', title: 'امتحان شامل على الإملاء' }
             ]
           },
           {
             title: 'سادساً: التعبير الكتابي',
             lessons: [
-              'كتابة نص إقناعي',
-              'كتابة تقرير صحفي'
+              { id: 'arabic-5-0', title: 'كتابة نص إقناعي' },
+              { id: 'arabic-5-1', title: 'كتابة تقرير صحفي' }
             ]
           }
         ]
@@ -428,84 +437,84 @@
           {
             title: 'Unit 1: Personal Identity',
             lessons: [
-              'Beyond My Locks',
-              'Self-discovery',
-              'Grammar: The Present Perfect Tense (Active and Passive)',
-              'The Mirror Moment',
-              "Let's Talk",
-              'This Is Me',
-              'Revision'
+              { id: 'english-0-0', title: 'Beyond My Locks' },
+              { id: 'english-0-1', title: 'Self-discovery' },
+              { id: 'english-0-2', title: 'Grammar: The Present Perfect Tense (Active and Passive)' },
+              { id: 'english-0-3', title: 'The Mirror Moment' },
+              { id: 'english-0-4', title: "Let's Talk" },
+              { id: 'english-0-5', title: 'This Is Me' },
+              { id: 'english-0-6', title: 'Revision' }
             ]
           },
           {
             title: 'Unit 2: Communication with Family and Friends',
             lessons: [
-              'Stay Connected',
-              'Communication Challenges and Solutions',
-              'Grammar: The Past Perfect Tense',
-              'The Silent Dinner',
-              "Let's Talk",
-              'Staying Close',
-              'Revision'
+              { id: 'english-1-0', title: 'Stay Connected' },
+              { id: 'english-1-1', title: 'Communication Challenges and Solutions' },
+              { id: 'english-1-2', title: 'Grammar: The Past Perfect Tense' },
+              { id: 'english-1-3', title: 'The Silent Dinner' },
+              { id: 'english-1-4', title: "Let's Talk" },
+              { id: 'english-1-5', title: 'Staying Close' },
+              { id: 'english-1-6', title: 'Revision' }
             ]
           },
           {
             title: 'Unit 3: Artificial Intelligence',
             lessons: [
-              'Artificial Intelligence',
-              'AI Technology',
-              'Grammar: The Future Simple (Active and Passive)',
-              'A Robot Teacher',
-              "Let's Talk",
-              'Smart Robots',
-              'Revision'
+              { id: 'english-2-0', title: 'Artificial Intelligence' },
+              { id: 'english-2-1', title: 'AI Technology' },
+              { id: 'english-2-2', title: 'Grammar: The Future Simple (Active and Passive)' },
+              { id: 'english-2-3', title: 'A Robot Teacher' },
+              { id: 'english-2-4', title: "Let's Talk" },
+              { id: 'english-2-5', title: 'Smart Robots' },
+              { id: 'english-2-6', title: 'Revision' }
             ]
           },
           {
             title: 'Unit 4: Screen Time',
             lessons: [
-              'Screen Time',
-              "Egypt's Smart Future",
-              'Grammar: Using Modals',
-              'Balancing Screen Time',
-              "Let's Talk",
-              'Small Change',
-              'Revision'
+              { id: 'english-3-0', title: 'Screen Time' },
+              { id: 'english-3-1', title: "Egypt's Smart Future" },
+              { id: 'english-3-2', title: 'Grammar: Using Modals' },
+              { id: 'english-3-3', title: 'Balancing Screen Time' },
+              { id: 'english-3-4', title: "Let's Talk" },
+              { id: 'english-3-5', title: 'Small Change' },
+              { id: 'english-3-6', title: 'Revision' }
             ]
           },
           {
             title: 'Unit 5: Design Thinking',
             lessons: [
-              'Think Like a Designer',
-              'Dream It, Build It',
-              'Grammar: Sequence Adverbs',
-              'Sees Through Their Eyes',
-              "Let's Talk",
-              'Try, Learn and Improve',
-              'Revision'
+              { id: 'english-4-0', title: 'Think Like a Designer' },
+              { id: 'english-4-1', title: 'Dream It, Build It' },
+              { id: 'english-4-2', title: 'Grammar: Sequence Adverbs' },
+              { id: 'english-4-3', title: 'Sees Through Their Eyes' },
+              { id: 'english-4-4', title: "Let's Talk" },
+              { id: 'english-4-5', title: 'Try, Learn and Improve' },
+              { id: 'english-4-6', title: 'Revision' }
             ]
           },
           {
             title: 'Unit 6: Why Do We Like Stories?',
             lessons: [
-              'The Power of Stories',
-              'The Stories That Helped Me',
-              'Grammar: Reported Speech',
-              'Elements of a Story',
-              "Let's Talk",
-              'My Own Story',
-              'Revision'
+              { id: 'english-5-0', title: 'The Power of Stories' },
+              { id: 'english-5-1', title: 'The Stories That Helped Me' },
+              { id: 'english-5-2', title: 'Grammar: Reported Speech' },
+              { id: 'english-5-3', title: 'Elements of a Story' },
+              { id: 'english-5-4', title: "Let's Talk" },
+              { id: 'english-5-5', title: 'My Own Story' },
+              { id: 'english-5-6', title: 'Revision' }
             ]
           },
           {
             title: 'Stories',
             lessons: [
-              'A New Challenge',
-              'Talking Innovative and Building a Team',
-              'Facing Problems with Determination',
-              'Growing Success',
-              'The Impact of Growth',
-              'Looking Forward'
+              { id: 'english-6-0', title: 'A New Challenge' },
+              { id: 'english-6-1', title: 'Talking Innovative and Building a Team' },
+              { id: 'english-6-2', title: 'Facing Problems with Determination' },
+              { id: 'english-6-3', title: 'Growing Success' },
+              { id: 'english-6-4', title: 'The Impact of Growth' },
+              { id: 'english-6-5', title: 'Looking Forward' }
             ]
           }
         ]
@@ -516,32 +525,32 @@
           {
             title: 'الوحدة الأولى: الملامح الطبيعية والحضارية لقارات العالم الجديد',
             lessons: [
-              'موقع ومظاهر سطح قارات العالم الجديد',
-              'الحضارات القديمة في الأمريكتين',
-              'الكشوف الجغرافية لقارات العالم الجديد'
+              { id: 'social-0-0', title: 'موقع ومظاهر سطح قارات العالم الجديد' },
+              { id: 'social-0-1', title: 'الحضارات القديمة في الأمريكتين' },
+              { id: 'social-0-2', title: 'الكشوف الجغرافية لقارات العالم الجديد' }
             ]
           },
           {
             title: 'الوحدة الثانية: مصر في عصر محمد علي وخلفاؤه',
             lessons: [
-              'تولية محمد علي حكم مصر وتثبيت دعائم حكمه',
-              'محمد علي وبناء الدولة الحديثة في مصر',
-              'مصر في عصر خلفاء محمد علي'
+              { id: 'social-1-0', title: 'تولية محمد علي حكم مصر وتثبيت دعائم حكمه' },
+              { id: 'social-1-1', title: 'محمد علي وبناء الدولة الحديثة في مصر' },
+              { id: 'social-1-2', title: 'مصر في عصر خلفاء محمد علي' }
             ]
           },
           {
             title: 'الوحدة الثالثة: النظم البيئية في قارات العالم الجديد',
             lessons: [
-              'نظم الغابات والحشائش في قارات العالم الجديد',
-              'النظم البيئية الصحراوية والمائية في قارات العالم الجديد',
-              'تغير المناخ وتأثيره على النظم البيئية'
+              { id: 'social-2-0', title: 'نظم الغابات والحشائش في قارات العالم الجديد' },
+              { id: 'social-2-1', title: 'النظم البيئية الصحراوية والمائية في قارات العالم الجديد' },
+              { id: 'social-2-2', title: 'تغير المناخ وتأثيره على النظم البيئية' }
             ]
           },
           {
             title: 'الوحدة الرابعة: الحركة الوطنية في مواجهة الاحتلال البريطاني',
             lessons: [
-              'الثورة العرابية وبداية الاحتلال البريطاني لمصر',
-              'كفاح الحركة الوطنية وبناء الوعي الوطني'
+              { id: 'social-3-0', title: 'الثورة العرابية وبداية الاحتلال البريطاني لمصر' },
+              { id: 'social-3-1', title: 'كفاح الحركة الوطنية وبناء الوعي الوطني' }
             ]
           }
         ]
@@ -552,31 +561,31 @@
           {
             title: 'الوحدة الأولى: التفاعلات الكيميائية وآثارها البيئية',
             lessons: [
-              'أنواع التفاعلات الكيميائية',
-              'تفاعلات الاحتراق والتلوث',
-              'التدخين ومخاطره'
+              { id: 'science-0-0', title: 'أنواع التفاعلات الكيميائية' },
+              { id: 'science-0-1', title: 'تفاعلات الاحتراق والتلوث' },
+              { id: 'science-0-2', title: 'التدخين ومخاطره' }
             ]
           },
           {
             title: 'الوحدة الثانية: الكهرباء والمغناطيسية',
             lessons: [
-              'التيار الكهربي',
-              'الدوائر الكهربائية',
-              'القوة الكهربائية والمغناطيسية'
+              { id: 'science-1-0', title: 'التيار الكهربي' },
+              { id: 'science-1-1', title: 'الدوائر الكهربائية' },
+              { id: 'science-1-2', title: 'القوة الكهربائية والمغناطيسية' }
             ]
           },
           {
             title: 'الوحدة الثالثة: التنوع في الصفات في الكائنات الحية',
             lessons: [
-              'الوراثة وتنوع الصفات',
-              'الانتخاب الطبيعي والانتخاب الصناعي'
+              { id: 'science-2-0', title: 'الوراثة وتنوع الصفات' },
+              { id: 'science-2-1', title: 'الانتخاب الطبيعي والانتخاب الصناعي' }
             ]
           },
           {
             title: 'الوحدة الرابعة: تاريخ كوكب الأرض',
             lessons: [
-              'السجل الحفري',
-              'الأزمنة الجيولوجية'
+              { id: 'science-3-0', title: 'السجل الحفري' },
+              { id: 'science-3-1', title: 'الأزمنة الجيولوجية' }
             ]
           }
         ]
@@ -587,36 +596,36 @@
           {
             title: 'الوحدة الأولى: الأعداد والعمليات عليها',
             lessons: [
-              'قوى القوى',
-              'المعادلات الأسية'
+              { id: 'math-0-0', title: 'قوى القوى' },
+              { id: 'math-0-1', title: 'المعادلات الأسية' }
             ]
           },
           {
             title: 'الوحدة الثانية: الجبر',
             lessons: [
-              'الدالة التربيعية',
-              'مجموعة الأصفار الحقيقية لدوال كسيرات الحدود',
-              'دوال كسور جبرية نسبية',
-              'المجال المشترك لدوال الكسور الجبرية النسبية',
-              'العمليات على الكسور الجبرية'
+              { id: 'math-1-0', title: 'الدالة التربيعية' },
+              { id: 'math-1-1', title: 'مجموعة الأصفار الحقيقية لدوال كسيرات الحدود' },
+              { id: 'math-1-2', title: 'دوال كسور جبرية نسبية' },
+              { id: 'math-1-3', title: 'المجال المشترك لدوال الكسور الجبرية النسبية' },
+              { id: 'math-1-4', title: 'العمليات على الكسور الجبرية' }
             ]
           },
           {
             title: 'الوحدة الثالثة: الهندسة',
             lessons: [
-              'تشابه المضلعات',
-              'تشابه المثلثات',
-              'التمدد',
-              'النسب المثلثية للزوايا الحادة',
-              'النسب المثلثية لبعض الزوايا',
-              'العلاقة بين ميلي المستقيمين المتوازيين والمتعامدين',
-              'معادلة الخط المستقيم'
+              { id: 'math-2-0', title: 'تشابه المضلعات' },
+              { id: 'math-2-1', title: 'تشابه المثلثات' },
+              { id: 'math-2-2', title: 'التمدد' },
+              { id: 'math-2-3', title: 'النسب المثلثية للزوايا الحادة' },
+              { id: 'math-2-4', title: 'النسب المثلثية لبعض الزوايا' },
+              { id: 'math-2-5', title: 'العلاقة بين ميلي المستقيمين المتوازيين والمتعامدين' },
+              { id: 'math-2-6', title: 'معادلة الخط المستقيم' }
             ]
           },
           {
             title: 'الوحدة الرابعة: الإحصاء',
             lessons: [
-              'مقاييس التشتت'
+              { id: 'math-3-0', title: 'مقاييس التشتت' }
             ]
           }
         ]
@@ -653,6 +662,21 @@
     const audioPool = {};
     let lastClickAt = 0;
 
+    function soundStore(mode, action) {
+      return new Promise((resolve, reject) => {
+        const open = indexedDB.open('study_sounds', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('sounds');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction('sounds', mode);
+          const req = action(tx.objectStore('sounds'));
+          tx.oncomplete = () => { db.close(); resolve(req.result); };
+          tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+        };
+      });
+    }
+
     function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function setAudioStatus(msg) {
       const el = document.getElementById('audioStatus');
@@ -687,15 +711,24 @@
     let searchQuery = '';
     let prevStreak = 0;
 
-    function todayKey() { return new Date().toISOString().slice(0, 10); }
+    function localDayKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    function todayKey() { return localDayKey(); }
     function dailyTarget() { return new Date().getDay() === 6 ? 1 : 2; }
     function isSubject(s) { return !s.isSchedule && !s.isPrior; }
+
+    const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g,
+      c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 
     function getLessonData(id) {
       return state.lessons[id] || { done: false, prior: false, s1: false, s2: false, s3: false, note: '', completedAt: null };
     }
     function lessonXP(d) {
-      if (d.prior) return 0; // خارج XP والستريك تماماً
+      if (d.prior || !d.done) return 0; // السابق وغير المكتمل بدون XP
       return (d.s1 ? 30 : 0) + (d.s2 ? 35 : 0) + (d.s3 ? 35 : 0);
     }
 
@@ -706,8 +739,7 @@
 
       CURRICULUM.filter(isSubject).forEach(sub => {
         sub.units.forEach((u, ui) => {
-          u.lessons.forEach((l, li) => {
-            const id = `${sub.id}-${ui}-${li}`;
+          u.lessons.forEach(({ id }) => {
             const d = getLessonData(id);
             if (d.prior) {
               priorCount++;
@@ -717,7 +749,7 @@
             totalXP += 100;
             earnedXP += lessonXP(d);
             if (d.done && d.completedAt) {
-              const day = d.completedAt.slice(0, 10);
+              const day = localDayKey(new Date(d.completedAt));
               byDay[day] = (byDay[day] || 0) + 1;
               if (day === tKey) todayDone++;
             }
@@ -727,8 +759,10 @@
 
       let streak = 0;
       for (let i = 0; i < 365; i++) {
-        const dt = new Date(Date.now() - i * 86400000);
-        const key = dt.toISOString().slice(0, 10);
+        const dt = new Date();
+        dt.setHours(12, 0, 0, 0);
+        dt.setDate(dt.getDate() - i);
+        const key = localDayKey(dt);
         const req = dt.getDay() === 6 ? 1 : 2;
         if ((byDay[key] || 0) >= req) streak++;
         else if (i > 0) break;
@@ -736,23 +770,25 @@
       return { totalLessons, totalXP, earnedXP, todayDone, streak, priorCount };
     }
 
+    const noon = x => { const d = new Date(x); d.setHours(12, 0, 0, 0); return d; };
+
     function renderReview() {
       const box = document.getElementById('reviewBox');
       const due = [];
       CURRICULUM.filter(isSubject).forEach(sub => {
         sub.units.forEach((u, ui) => {
-          u.lessons.forEach((l, li) => {
-            const d = getLessonData(`${sub.id}-${ui}-${li}`);
+          u.lessons.forEach(({ id, title }) => {
+            const d = getLessonData(id);
             if (!d.prior && d.done && d.completedAt) {
-              const days = Math.floor((Date.now() - new Date(d.completedAt).getTime()) / 86400000);
-              if (days >= 3 && days < 5) due.push(`${sub.name}: ${l}`);
+              const days = Math.round((noon(Date.now()) - noon(d.completedAt)) / 86400000);
+              if (days >= 3 && days <= 7) due.push(`${sub.name}: ${title}`);
             }
           });
         });
       });
       if (!due.length) { box.style.display = 'none'; return; }
       box.style.display = 'block';
-      box.innerHTML = `<div class="review-banner"><strong>مراجعة سريعة (بعد 3 أيام):</strong> ${due.slice(0, 3).join(' • ')}</div>`;
+      box.innerHTML = `<div class="review-banner"><strong>مراجعة سريعة (من 3 إلى 7 أيام):</strong> ${due.join(' • ')}</div>`;
     }
 
     function bindLessonHandlers(container) {
@@ -779,11 +815,6 @@
           const id = cb.dataset.prior;
           const d = getLessonData(id);
           d.prior = cb.checked;
-          if (d.prior) {
-            d.done = false;
-            d.completedAt = null;
-            d.s1 = false; d.s2 = false; d.s3 = false;
-          }
           state.lessons[id] = d;
           save();
           playSound('click');
@@ -827,7 +858,7 @@
         let subHtml = '';
         sub.units.forEach((u, ui) => {
           const matches = u.lessons
-            .map((l, li) => ({ l, li, id: `${sub.id}-${ui}-${li}`, d: getLessonData(`${sub.id}-${ui}-${li}`) }))
+            .map(({ id, title }) => ({ l: title, id, d: getLessonData(id) }))
             .filter(({ l }) => !searchQuery || l.toLowerCase().includes(searchQuery.toLowerCase()));
 
           if (!matches.length) return;
@@ -907,7 +938,7 @@
           <div class="lesson">
             <div class="lesson-top">
               <strong>${day}</strong>
-              <input value="${val}" data-day="${day}" style="max-width:260px;" />
+              <input value="${escapeHtml(val)}" data-day="${day}" style="max-width:260px;" />
             </div>
           </div>
         `).join('');
@@ -930,7 +961,7 @@
       let html = '';
       sub.units.forEach((u, ui) => {
         const filtered = u.lessons
-          .map((l, li) => ({ l, li, id: `${sub.id}-${ui}-${li}`, d: getLessonData(`${sub.id}-${ui}-${li}`) }))
+          .map(({ id, title }) => ({ l: title, id, d: getLessonData(id) }))
           .filter(({ l, d }) => {
             if (searchQuery && !l.toLowerCase().includes(searchQuery.toLowerCase())) return false;
             const solvedCount = [d.s1, d.s2, d.s3].filter(Boolean).length;
@@ -961,7 +992,7 @@
                   <label class="chk"><input type="checkbox" ${d.s1 ? 'checked' : ''} data-s="${id}:s1" /> الجزء الأول: حل (30 XP)</label>
                   <label class="chk"><input type="checkbox" ${d.s2 ? 'checked' : ''} data-s="${id}:s2" /> الجزء الثاني: حل (35 XP)</label>
                   <label class="chk"><input type="checkbox" ${d.s3 ? 'checked' : ''} data-s="${id}:s3" /> الجزء الثالث: حل (35 XP)</label>
-                  <input class="note" placeholder="ملاحظة سريعة (صفحة الحل أو نقطة صعبة)..." value="${d.note || ''}" data-note="${id}" />
+                  <input class="note" placeholder="ملاحظة سريعة (صفحة الحل أو نقطة صعبة)..." value="${escapeHtml(d.note)}" data-note="${id}" />
                 </div>
               ` : ''}
             </div>
@@ -1011,6 +1042,7 @@
       delete audioPool[slot];
       setAudioStatus(`مخصص: ${slot}`);
       playSound(slot, { force: true });
+      soundStore('readwrite', s => s.put(file, slot)).catch(() => setAudioStatus('تعذر حفظ الصوت'));
     };
     document.getElementById('testSoundBtn').onclick = () => {
       const slot = document.getElementById('soundSlotSelect').value;
@@ -1024,47 +1056,76 @@
         delete customSoundUrls[slot];
       }
       delete audioPool[slot];
+      soundStore('readwrite', s => s.delete(slot)).catch(() => {});
       document.getElementById('soundFileInput').value = '';
       setAudioStatus(`افتراضي: ${slot}`);
       playSound(slot, { force: true });
     };
 
-    let remaining = 25 * 60, interval = null;
+    document.getElementById('exportBtn').onclick = () => {
+      const box = document.getElementById('backupBox');
+      box.value = JSON.stringify(state); box.select();
+    };
+    document.getElementById('importBtn').onclick = () => {
+      try {
+        const data = JSON.parse(document.getElementById('backupBox').value);
+        const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+        if (!isObj(data) || !isObj(data.lessons) || !Object.values(data.lessons).every(isObj)) throw new Error();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        location.reload();
+      } catch { setAudioStatus('النسخة غير صالحة'); alert('النسخة غير صالحة'); }
+    };
+
+    const BREAKS = { 25: 5, 50: 10, 15: 3 };
+    let phase = 'focus', remaining = 25 * 60, endAt = 0, interval = null;
     const timerDisplay = document.getElementById('timerDisplay');
     const liveDot = document.getElementById('liveDot');
+    const preset = () => Number(document.getElementById('presetSelect').value);
     const drawTimer = () => {
       const m = String(Math.floor(remaining / 60)).padStart(2, '0');
       const s = String(remaining % 60).padStart(2, '0');
       timerDisplay.textContent = `${m}:${s}`;
     };
-    document.getElementById('presetSelect').onchange = (e) => {
+    function stopTimer() {
       clearInterval(interval); interval = null;
       liveDot.classList.remove('running');
-      remaining = Number(e.target.value) * 60; drawTimer();
-    };
+    }
+    function resetPomodoro() {
+      stopTimer(); phase = 'focus'; remaining = preset() * 60; drawTimer();
+    }
+    function tick() {
+      remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      drawTimer();
+      if (remaining > 0) return;
+      stopTimer();
+      if (phase === 'focus') {
+        phase = 'break'; remaining = BREAKS[preset()] * 60;
+        playSound('break'); setAudioStatus('وقت الراحة، اضغط ابدأ');
+      } else {
+        phase = 'focus'; remaining = preset() * 60;
+        playSound('complete'); setAudioStatus('انتهت الراحة');
+      }
+      drawTimer();
+    }
     document.getElementById('startTimer').onclick = () => {
       if (interval) return;
-      playSound('focus');
-      setAudioStatus('بدأت الجلسة');
+      if (phase === 'focus') { playSound('focus'); setAudioStatus('بدأت الجلسة'); }
+      endAt = Date.now() + remaining * 1000;
       liveDot.classList.add('running');
-      interval = setInterval(() => {
-        if (remaining > 0) { remaining--; drawTimer(); }
-        else {
-          clearInterval(interval); interval = null;
-          liveDot.classList.remove('running');
-          playSound('complete');
-          setAudioStatus('انتهت الجلسة');
-        }
-      }, 1000);
+      interval = setInterval(tick, 500);
     };
-    document.getElementById('resetTimer').onclick = () => {
-      playSound('click');
-      clearInterval(interval); interval = null;
-      liveDot.classList.remove('running');
-      remaining = Number(document.getElementById('presetSelect').value) * 60; drawTimer();
-    };
+    document.getElementById('resetTimer').onclick = () => { playSound('click'); resetPomodoro(); };
+    document.getElementById('presetSelect').onchange = resetPomodoro;
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && interval) tick(); });
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    Object.keys(DEFAULT_SOUNDS).forEach(async slot => {
+      try {
+        const blob = await soundStore('readonly', s => s.get(slot));
+        if (blob && !customSoundUrls[slot]) customSoundUrls[slot] = URL.createObjectURL(blob);
+      } catch {}
+    });
+
     prevStreak = computeStats().streak;
     render();
   </script>
