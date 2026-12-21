@@ -277,6 +277,8 @@
     .live-dot.running { display: inline-block; animation: pulseDot 1.2s infinite ease-in-out; }
     .audio-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
     .audio-status { font-size: 0.78rem; color: var(--muted); }
+    #pauseTimer { align-self: center; padding: 5px 12px; }
+    .timer.paused { opacity: 0.55; }
 
     /* ---- لمسات الحركة والتقدّم (لا تغيّر أماكن العناصر) ---- */
     @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -421,6 +423,7 @@
           </div>
           <div class="timer" id="timerDisplay">25:00</div>
         </div>
+        <button class="btn" id="pauseTimer" type="button" style="display:none;">إيقاف مؤقت</button>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <select id="presetSelect" style="width:auto;">
             <option value="25">25 دقيقة (5 راحة)</option>
@@ -957,6 +960,13 @@
       return (d.s1 ? 30 : 0) + (d.s2 ? 35 : 0) + (d.s3 ? 35 : 0);
     }
 
+    // نسبة إنجاز مادة: الدروس المكتملة + اللي سبق دراستها من إجمالي الدروس
+    function subjectProgress(sp) {
+      sp = sp || { done: 0, prior: 0, total: 0 };
+      const n = sp.done + sp.prior;
+      return { n, total: sp.total, pct: sp.total ? Math.round(n / sp.total * 100) : 0 };
+    }
+
     function computeStats() {
       let totalLessons = 0, totalXP = 0, earnedXP = 0, todayDone = 0, priorCount = 0;
       const byDay = {};
@@ -964,18 +974,21 @@
       const tKey = todayKey();
 
       CURRICULUM.filter(isSubject).forEach(sub => {
-        const sp = bySub[sub.id] = { done: 0, total: 0 };
+        const sp = bySub[sub.id] = { done: 0, prior: 0, total: 0 };
         sub.units.forEach((u, ui) => {
           u.lessons.forEach(({ id }) => {
             const d = getLessonData(id);
-            if (d.prior) {
-              priorCount++;
-              return; // مستبعد بالكامل من الستريك وXP وهدف اليوم
-            }
             totalLessons++;
             sp.total++;
-            if (d.done) sp.done++;
             totalXP += 100;
+            if (d.prior) {
+              // سبق دراسته: يتحسب مُنجَز في نسبة الإنجاز وXP المنهج، لكنه بره الستريك وهدف اليوم
+              priorCount++;
+              sp.prior++;
+              earnedXP += 100;
+              return;
+            }
+            if (d.done) sp.done++;
             earnedXP += lessonXP(d);
             if (d.done && d.completedAt) {
               const day = localDayKey(new Date(d.completedAt));
@@ -1082,7 +1095,7 @@
       let html = `
         <div class="prior-info">
           <strong>ما سبق دراسته (قبل استخدام التطبيق):</strong>
-          علّم هنا على أي درس خلصته قبل ما تبدأ على البرنامج؛ هيظهر هنا ومش هيتحسب في الستريك أو هدف اليوم أو XP المنهج.
+          علّم هنا على أي درس خلصته قبل ما تبدأ على البرنامج؛ هيتحسب في نسبة إنجاز المادة وXP المنهج، ومش هيتحسب في الستريك أو هدف اليوم.
         </div>
       `;
 
@@ -1287,8 +1300,8 @@
       // الامتحانات القادمة
       upcoming.forEach(e => {
         const p = examPlan(e);
-        const sp = st.bySub[e.subject] || { done: 0, total: 0 };
-        const pct = sp.total ? Math.round(sp.done / sp.total * 100) : 0;
+        const sp = subjectProgress(st.bySub[e.subject]);
+        const pct = sp.pct;
         let planLine;
         if (p.D === 0) planLine = 'الامتحان النهارده، بالتوفيق.';
         else if (p.N === 0) planLine = 'مفيش دروس متبقية في المنهج، ركّز على المراجعة.';
@@ -1301,7 +1314,7 @@
             </div>
             <div class="muted">${fmtDate(e.date)}</div>
             <div class="mini-bar" style="--w:${pct}%;--tc:var(--c-${e.subject})"><i></i></div>
-            <div class="muted">المنهج: ${num(`${sp.done}/${sp.total}`)} · ${num(`${pct}%`)}</div>
+            <div class="muted">المنهج: ${num(`${sp.n}/${sp.total}`)} · ${num(`${pct}%`)}</div>
             <div class="plan-line">${planLine}</div>`;
         if (p.days.length) {
           html += '<details><summary>الخطة بالأيام</summary>';
@@ -2156,7 +2169,7 @@
       return {
         sessions: state.sessions.length, minutes, bestWeek: Math.max(0, ...Object.values(wkMin)),
         bestStreak: state.bestStreak, lessons: sub.reduce((a, x) => a + x.done, 0),
-        subjectsDone: sub.filter(x => x.total > 0 && x.done === x.total).length,
+        subjectsDone: sub.filter(x => x.done > 0 && x.done + x.prior === x.total).length,
         sessionSubjects: new Set(state.sessions.map(s => s.s)).size,
         reviews: state.cardReviewTotal, fixed: state.mistakes.filter(m => m.fixed).length,
         exams: state.exams.length, grades: state.grades.length,
@@ -2237,7 +2250,7 @@
 
       setText('streakVal', `${st.streak} يوم`);
       setText('xpVal', `${st.earnedXP} / ${st.totalXP}`);
-      document.getElementById('priorCountNote').textContent = st.priorCount ? `(${st.priorCount} درس سابق مستبعد)` : '';
+      document.getElementById('priorCountNote').textContent = st.priorCount ? `(منها ${st.priorCount} درس سابق)` : '';
       setText('dailyVal', `${st.todayDone} / ${target}`);
       document.getElementById('dailyLbl').textContent = `هدف اليوم (${todayName})`;
       document.getElementById('dailyBar').style.width = `${Math.min(100, (st.todayDone / target) * 100)}%`;
@@ -2252,8 +2265,7 @@
           : s.isMemo && dueCount() ? `${s.name} (${dueCount()})` : s.name;
         let bar = '';
         if (isSubject(s)) {
-          const sp = st.bySub[s.id] || { done: 0, total: 0 };
-          bar = ` style="--p:${sp.total ? Math.round(sp.done / sp.total * 100) : 0}%;--tc:var(--c-${s.id})"`;
+          bar = ` style="--p:${subjectProgress(st.bySub[s.id]).pct}%;--tc:var(--c-${s.id})"`;
         }
         return `<button class="tab ${s.id === activeTab ? 'active' : ''}" data-tab="${s.id}" type="button"${bar}>${label}</button>`;
       }).join('');
@@ -2268,10 +2280,10 @@
       const sub = CURRICULUM.find(s => s.id === activeTab);
       const content = document.getElementById('content');
       if (isSubject(sub)) {
-        const sp = st.bySub[sub.id] || { done: 0, total: 0 };
-        const pct = sp.total ? Math.round(sp.done / sp.total * 100) : 0;
+        const sp = subjectProgress(st.bySub[sub.id]);
+        const pct = sp.pct;
         content.dataset.bar = '1';
-        content.dataset.p = `${sp.done}/${sp.total} · ${pct}%`;
+        content.dataset.p = `${sp.n}/${sp.total} · ${pct}%`;
         content.style.setProperty('--p', `${pct}%`);
         content.style.setProperty('--tc', `var(--c-${sub.id})`);
       } else {
@@ -2431,7 +2443,7 @@
     const bridge = window.AndroidBridge || null;
     const BREAKS = { 25: 5, 50: 10, 15: 3 };
     const TIMER_KEY = 'study_timer_v1';
-    let phase = 'focus', remaining = 25 * 60, endAt = 0, interval = null, ringing = false;
+    let phase = 'focus', remaining = 25 * 60, endAt = 0, interval = null, ringing = false, paused = false;
     const timerDisplay = document.getElementById('timerDisplay');
     const liveDot = document.getElementById('liveDot');
     const presetEl = document.getElementById('presetSelect');
@@ -2445,32 +2457,71 @@
     };
     function drawTimerSub() {
       const el = document.getElementById('timerSub');
-      const id = interval && phase === 'focus' ? timerSub : lastSubject;
-      const txt = `· ${SUBJ_NAME[id]}`;
+      const id = (interval || paused) && phase === 'focus' ? timerSub : lastSubject;
+      const txt = `· ${SUBJ_NAME[id]}${paused ? ' ⏸' : ''}`;
       if (el.textContent !== txt) el.textContent = txt;
     }
     function persistTimer() {
-      try { localStorage.setItem(TIMER_KEY, JSON.stringify({ phase, preset: preset(), endAt: interval ? endAt : 0, sub: timerSub, total: focusTotal })); } catch {}
+      try { localStorage.setItem(TIMER_KEY, JSON.stringify({ phase, preset: preset(), endAt: interval ? endAt : 0, sub: timerSub, total: focusTotal, paused, left: paused ? remaining : 0 })); } catch {}
+    }
+    // زر الإيقاف المؤقت يظهر طول ما الجلسة شغالة أو متوقفة، ويتحول لـ "متابعة"
+    function syncPauseBtn() {
+      const b = document.getElementById('pauseTimer');
+      b.style.display = interval || paused ? '' : 'none';
+      b.textContent = paused ? 'متابعة' : 'إيقاف مؤقت';
+      timerDisplay.classList.toggle('paused', paused);
     }
     function stopTicking() {
       clearInterval(interval); interval = null;
       liveDot.classList.remove('running');
+      syncPauseBtn();
     }
     function startTicking() {
       liveDot.classList.add('running');
       interval = setInterval(tick, 500);
+      syncPauseBtn();
     }
     function resetPomodoro() {
-      if (interval && phase === 'focus') {
-        // الوقت اللي اتذاكر قبل الإعادة يتسجّل (لو دقيقة على الأقل)
-        const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      if ((interval || paused) && phase === 'focus') {
+        // الوقت اللي اتذاكر قبل الإعادة يتسجّل (لو دقيقة على الأقل)، حتى لو الجلسة كانت متوقفة مؤقتاً
+        const left = interval ? Math.max(0, Math.ceil((endAt - Date.now()) / 1000)) : remaining;
         const mins = Math.floor((focusTotal - left) / 60);
         if (mins >= 1) recordSession(timerSub, mins, Date.now());
       }
       stopTicking();
+      paused = false;
       if (bridge) { try { bridge.cancelTimer(); } catch {} }
       phase = 'focus'; remaining = phaseSeconds('focus');
+      persistTimer(); drawTimer(); syncPauseBtn();
+    }
+    function notifyNativeStart() {
+      if (!bridge) return;
+      try {
+        bridge.requestNotifPermission();
+        const focus = phase === 'focus';
+        bridge.startTimer(String(endAt), focus ? 'وقت التركيز' : 'وقت الراحة',
+          focus ? 'انتهى وقت التركيز' : 'انتهت الراحة',
+          focus ? `خد راحة ${BREAKS[preset()]} دقايق` : 'ارجع للمذاكرة');
+      } catch {}
+    }
+    // إيقاف مؤقت: الوقت المتبقي بيتجمّد، وبعد المتابعة بيكمل منه، والوقت اللي اتذاكر مش بيضيع
+    function pauseTimer() {
+      if (!interval) return;
+      tick();                       // يحدّث الوقت المتبقي (ولو خلص يقفل المرحلة)
+      if (!interval) return;
+      stopTicking();
+      paused = true; endAt = 0;
+      if (bridge) { try { bridge.cancelTimer(); } catch {} }
+      persistTimer(); drawTimer(); syncPauseBtn();
+      setAudioStatus('المؤقت متوقف مؤقتاً');
+    }
+    function resumeTimer() {
+      if (!paused) return;
+      paused = false;
+      endAt = Date.now() + remaining * 1000;
+      startTicking();
       persistTimer(); drawTimer();
+      notifyNativeStart();
     }
     // live=true: انتهت الآن والتطبيق مفتوح (الرنين يتولاه النظام إن وُجد)، false: انتهت والتطبيق مغلق
     function finishPhase(live) {
@@ -2493,6 +2544,7 @@
     }
     document.getElementById('startTimer').onclick = () => {
       if (interval) return;
+      if (paused) { playSound('click'); resumeTimer(); return; }
       if (phase === 'focus') {
         playSound('focus'); setAudioStatus('بدأت الجلسة');
         timerSub = lastSubject; focusTotal = remaining;
@@ -2500,16 +2552,9 @@
       endAt = Date.now() + remaining * 1000;
       startTicking();
       persistTimer();
-      if (bridge) {
-        try {
-          bridge.requestNotifPermission();
-          const focus = phase === 'focus';
-          bridge.startTimer(String(endAt), focus ? 'وقت التركيز' : 'وقت الراحة',
-            focus ? 'انتهى وقت التركيز' : 'انتهت الراحة',
-            focus ? `خد راحة ${BREAKS[preset()]} دقايق` : 'ارجع للمذاكرة');
-        } catch {}
-      }
+      notifyNativeStart();
     };
+    document.getElementById('pauseTimer').onclick = () => { playSound('click'); if (paused) resumeTimer(); else pauseTimer(); };
     document.getElementById('resetTimer').onclick = () => { playSound('click'); resetPomodoro(); };
     presetEl.onchange = resetPomodoro;
     document.addEventListener('visibilitychange', () => { if (!document.hidden && interval) tick(); });
@@ -2527,6 +2572,12 @@
       if (SUBJECT_IDS.includes(t.sub)) timerSub = t.sub;
       focusTotal = t.total > 0 ? t.total : preset() * 60;
       remaining = phaseSeconds(phase);
+      if (t.paused === true && t.left > 0) {
+        remaining = Math.min(Math.floor(t.left), remaining);
+        paused = true;
+        drawTimer(); syncPauseBtn();
+        return;
+      }
       if (t.endAt > Date.now()) { endAt = t.endAt; startTicking(); tick(); }
       else if (t.endAt > 0) { endAt = t.endAt; finishPhase(false); }
       drawTimer();
