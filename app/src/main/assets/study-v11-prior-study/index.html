@@ -337,6 +337,41 @@
     .chart-lbl { height: 0.9rem; font-size: 0.62rem; line-height: 0.9rem; color: var(--muted); white-space: nowrap; }
     @keyframes growUp { from { transform: scaleY(0); } to { transform: scaleY(1); } }
     .chart.grow .chart-bar { animation: growUp 0.6s var(--ease-spring) both; animation-delay: calc(var(--i, 0) * 28ms); }
+    /* ---- الدفعة الرابعة: الأخطاء، البطاقات، الدرجات، الجدول، الإنجازات ---- */
+    .seg { margin: 0; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .mem-q { font-weight: 700; margin: 8px 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .mem-a { padding: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
+    .lesson.is-fixed { opacity: 0.62; }
+    .ltr-text { direction: ltr; text-align: left; }
+    .flash-face.ltr-text { text-align: center; }
+    .srow > span:last-child { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .flash { text-align: center; }
+    .flash-face { margin: 14px 0; padding: 18px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+      font-size: 1.12rem; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; animation: cardIn 0.3s var(--ease-spring) both; }
+    .flash-face.back { background: var(--accent-soft); font-weight: 600; }
+    .rate-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+    .rate-row .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; }
+    .rate-row small { font-size: 0.68rem; opacity: 0.8; font-weight: 500; }
+    .lesson.today { border-color: var(--accent); }
+    .trend.up { color: var(--c-science); font-weight: 700; }
+    .trend.down { color: var(--c-math); font-weight: 700; }
+    .g-chart { width: 100%; height: auto; margin-top: 8px; direction: ltr; }
+    .g-grid { stroke: var(--border); stroke-width: 1; }
+    .g-line { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .g-dot { stroke: var(--surface); stroke-width: 1.5; }
+    .g-txt { fill: var(--muted); font-size: 9px; }
+    .badge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .badge-card { padding: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); text-align: center;
+      opacity: 0.55; filter: grayscale(0.8); transition: opacity 0.3s, filter 0.3s; }
+    .badge-card.on { opacity: 1; filter: none; border-color: var(--accent); background: var(--accent-soft); }
+    .badge-icon { font-size: 1.7rem; line-height: 1.2; }
+    .badge-name { font-weight: 800; font-size: 0.9rem; margin: 2px 0; }
+    #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); z-index: 50; max-width: 86%;
+      padding: 10px 16px; border-radius: 999px; background: var(--accent); color: var(--accent-contrast); font-weight: 700; font-size: 0.9rem;
+      box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s var(--ease-spring); text-align: center; }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
     }
@@ -736,10 +771,18 @@
       { id: 'prior', name: 'ما سبق دراسته', isEn: false, isPrior: true },
       { id: 'schedule', name: 'الجدول اليومي', isEn: false, isSchedule: true },
       { id: 'exams', name: 'الامتحانات', isEn: false, isExams: true },
-      { id: 'stats', name: 'الإحصائيات', isEn: false, isStats: true }
+      { id: 'stats', name: 'الإحصائيات', isEn: false, isStats: true },
+      { id: 'memo', name: 'الأخطاء والبطاقات', isEn: false, isMemo: true },
+      { id: 'grades', name: 'درجاتي', isEn: false, isGrades: true },
+      { id: 'badges', name: 'إنجازاتي', isEn: false, isBadges: true }
     ];
 
-    const SUBJECT_IDS = CURRICULUM.filter(s => !s.isSchedule && !s.isPrior && !s.isExams && !s.isStats).map(s => s.id);
+    const TOOL_FLAGS = ['isSchedule', 'isPrior', 'isExams', 'isStats', 'isMemo', 'isGrades', 'isBadges'];
+    const SUBJECT_IDS = CURRICULUM.filter(s => !TOOL_FLAGS.some(f => s[f])).map(s => s.id);
+    const LESSON_INFO = {};
+    CURRICULUM.forEach(s => (s.units || []).forEach(u => u.lessons.forEach(l => { LESSON_INFO[l.id] = { subject: s.id, title: l.title }; })));
+    const REASONS = ['مفهوم غلط', 'سهو أو استعجال', 'ما حفظتش', 'ضيق وقت', 'مش فاهم السؤال', 'حسابات'];
+    const GRADE_KEYS = ['test', 'hw', 'exam'];
     const SUBJ_NAME = Object.fromEntries(CURRICULUM.map(s => [s.id, s.name]));
     const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -765,6 +808,53 @@
     state.sessions = (Array.isArray(state.sessions) ? state.sessions : [])
       .filter(x => x && SUBJECT_IDS.includes(x.s) && DAY_RE.test(x.d || '') && Number.isFinite(x.m) && x.m >= 1)
       .map(x => ({ d: x.d, s: x.s, m: Math.min(Math.round(x.m), 600), ...(Number.isFinite(x.a) ? { a: x.a } : {}), ...(x.k === 'm' ? { k: 'm' } : {}) }));
+    const badgesFirstRun = state.badges === undefined;
+    const isId = v => typeof v === 'string' && v.length > 0 && v.length <= 30;
+    const cleanStr = (v, n) => String(v == null ? '' : v).slice(0, n);
+    const cleanInt = v => Math.max(0, Math.floor(Number(v) || 0));
+    const asList = v => (Array.isArray(v) ? v : []);
+    state.mistakes = asList(state.mistakes)
+      .filter(m => m && isId(m.id) && SUBJECT_IDS.includes(m.subject) && typeof m.q === 'string' && m.q.trim() && typeof m.a === 'string')
+      .map(m => ({ id: m.id, subject: m.subject, lesson: LESSON_INFO[m.lesson] && LESSON_INFO[m.lesson].subject === m.subject ? m.lesson : '',
+        q: cleanStr(m.q, 600), a: cleanStr(m.a, 600), why: REASONS.includes(m.why) ? m.why : '', at: Number.isFinite(m.at) ? m.at : Date.now(), fixed: m.fixed === true }))
+      .slice(0, 500);
+    state.cards = asList(state.cards)
+      .filter(c => c && isId(c.id) && SUBJECT_IDS.includes(c.subject) && typeof c.front === 'string' && c.front.trim() && typeof c.back === 'string' && c.back.trim())
+      .map(c => ({ id: c.id, subject: c.subject, front: cleanStr(c.front, 600), back: cleanStr(c.back, 600),
+        box: Number.isInteger(c.box) && c.box >= 0 && c.box <= 5 ? c.box : 0, due: DAY_RE.test(c.due || '') ? c.due : todayKey(),
+        reps: cleanInt(c.reps), lapses: cleanInt(c.lapses), src: isId(c.src) ? c.src : '' }))
+      .slice(0, 1000);
+    state.reviewLog = (() => {
+      const out = {}, src = state.reviewLog && typeof state.reviewLog === 'object' && !Array.isArray(state.reviewLog) ? state.reviewLog : {};
+      Object.keys(src).forEach(k => { if (DAY_RE.test(k) && Number.isFinite(src[k]) && src[k] > 0) out[k] = Math.min(Math.floor(src[k]), 10000); });
+      return out;
+    })();
+    state.cardReviewTotal = Number.isFinite(state.cardReviewTotal) && state.cardReviewTotal >= 0
+      ? Math.floor(state.cardReviewTotal) : Object.values(state.reviewLog).reduce((a, b) => a + b, 0);
+    state.grades = asList(state.grades)
+      .filter(g => g && isId(g.id) && SUBJECT_IDS.includes(g.subject) && Number.isFinite(g.score) && Number.isFinite(g.max)
+        && g.max > 0 && g.max <= 1000 && g.score >= 0 && g.score <= g.max && DAY_RE.test(g.date || ''))
+      .map(g => ({ id: g.id, subject: g.subject, kind: GRADE_KEYS.includes(g.kind) ? g.kind : 'test', title: cleanStr(g.title, 40),
+        score: Math.round(g.score * 10) / 10, max: Math.round(g.max * 10) / 10, date: g.date, at: Number.isFinite(g.at) ? g.at : 0 }))
+      .slice(0, 500);
+    state.timetable = asList(state.timetable)
+      .filter(t => t && isId(t.id) && SUBJECT_IDS.includes(t.subject) && Number.isInteger(t.day) && t.day >= 0 && t.day <= 6
+        && isHM(t.start) && Number.isInteger(t.dur) && t.dur >= 5 && t.dur <= 300 && toMin(t.start) + t.dur <= 1440)
+      .map(t => ({ id: t.id, day: t.day, subject: t.subject, start: t.start, dur: t.dur }))
+      .slice(0, 70);
+    state.ttLead = [5, 10, 15, 30].includes(state.ttLead) ? state.ttLead : 10;
+    state.ttOn = state.ttOn === true;
+    state.bestStreak = cleanInt(state.bestStreak);
+    state.badges = (() => {
+      const out = {}, src = state.badges && typeof state.badges === 'object' && !Array.isArray(state.badges) ? state.badges : {};
+      Object.keys(src).forEach(k => { if (k.length <= 40 && Number.isFinite(src[k])) out[k] = src[k]; });
+      return out;
+    })();
+    state.challenges = (() => {
+      const out = {}, src = state.challenges && typeof state.challenges === 'object' && !Array.isArray(state.challenges) ? state.challenges : {};
+      Object.keys(src).forEach(k => { const c = src[k]; if (DAY_RE.test(k) && c && c.done === true) out[k] = { type: cleanStr(c.type, 20), done: true, at: Number.isFinite(c.at) ? c.at : 0 }; });
+      return out;
+    })();
     state.timeGoal = Number.isFinite(state.timeGoal) && state.timeGoal >= 10 && state.timeGoal <= 1440 ? Math.round(state.timeGoal) : 120;
     state.schedule = state.schedule || {
       'السبت': 'درس واحد (حد أدنى)',
@@ -854,7 +944,7 @@
     }
     function todayKey() { return localDayKey(); }
     function dailyTarget() { return new Date().getDay() === 6 ? 1 : 2; }
-    function isSubject(s) { return !s.isSchedule && !s.isPrior && !s.isExams && !s.isStats; }
+    function isSubject(s) { return !TOOL_FLAGS.some(f => s[f]); }
 
     const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g,
       c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -1289,6 +1379,7 @@
       state.sessions.push({ d: localDayKey(new Date(at)), s: sub, m: Math.min(minutes, 600), a: at });
       pruneSessions();
       save();
+      checkBadges();
       if (activeTab === 'stats') render();
     }
     function pruneSessions() {
@@ -1463,6 +1554,669 @@
       };
     }
 
+    // ====================== مساعدات مشتركة ======================
+    const esc = escapeHtml;
+    const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    function addDays(key, n) { const d = parseDay(key); d.setDate(d.getDate() + n); return localDayKey(d); }
+    // الأسبوع يبدأ من السبت
+    function weekStartKey(from) {
+      const d = from ? parseDay(from) : new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() - ((d.getDay() + 1) % 7));
+      return localDayKey(d);
+    }
+    function isHM(v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(v || ''); }
+    function toMin(hm) { const [h, m] = hm.split(':').map(Number); return h * 60 + m; }
+    function fmtHM(min) {
+      const h = Math.floor(min / 60), m = String(min % 60).padStart(2, '0');
+      return `${h % 12 || 12}:${m} ${h >= 12 ? 'م' : 'ص'}`;
+    }
+    function inDays(n) { return n <= 0 ? 'دلوقتي' : n === 1 ? 'بكره' : n === 2 ? 'بعد يومين' : `بعد ${n} ${n <= 10 ? 'أيام' : 'يوم'}`; }
+    function allSubjectsSelect(id, value) {
+      return `<select id="${id}"><option value="all">كل المواد</option>${subjectOptions(value)}</select>`;
+    }
+    function lessonOptions(subjectId) {
+      const sub = CURRICULUM.find(s => s.id === subjectId);
+      if (!sub || !sub.units) return '<option value="">الدرس (اختياري)</option>';
+      return '<option value="">الدرس (اختياري)</option>' + sub.units.flatMap(u => u.lessons)
+        .map(l => `<option value="${l.id}">${esc(l.title)}</option>`).join('');
+    }
+    // فلترة صفوف قائمة بنص البحث بدون إعادة رسم الصفحة
+    function bindRowSearch(input, container) {
+      input.oninput = () => {
+        const q = input.value.trim().toLowerCase();
+        container.querySelectorAll('[data-text]').forEach(r => { r.style.display = !q || r.dataset.text.includes(q) ? '' : 'none'; });
+      };
+    }
+    function showToast(msg) {
+      let el = document.getElementById('toast');
+      if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+      el.textContent = msg;
+      el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => el.classList.remove('show'), 3800);
+      playSound('complete');
+    }
+
+    // ====================== الأخطاء وبطاقات الحفظ ======================
+    const LEITNER = [0, 1, 3, 7, 14, 30];   // أيام الانتظار بعد النجاح حسب الصندوق
+    let memoView = 'review', memoSub = 'all', memoSession = null;
+    let mistSub = 'all', mistStatus = 'open', mistShow = 30, cardSub = 'all', cardShow = 30;
+
+    function dueCards(sub) {
+      const t = todayKey();
+      return state.cards.filter(c => c.due <= t && (sub === 'all' || c.subject === sub))
+        .sort((a, b) => a.due.localeCompare(b.due) || a.box - b.box);
+    }
+    function applyRating(card, rating, today) {
+      let box, days;
+      if (rating === 'again') { box = 0; days = 0; }
+      else if (rating === 'hard') { box = Math.max(1, card.box); days = Math.max(1, Math.round(LEITNER[box] / 2)); }
+      else { box = Math.min(5, card.box + 1); days = LEITNER[box]; }
+      return { box, days, due: addDays(today, days) };
+    }
+    function pruneReviewLog() {
+      const cutoff = addDays(todayKey(), -200);
+      Object.keys(state.reviewLog).forEach(k => { if (k < cutoff) delete state.reviewLog[k]; });
+    }
+    function rateCard(card, rating) {
+      const t = todayKey(), r = applyRating(card, rating, t);
+      card.box = r.box; card.due = r.due; card.reps = (card.reps || 0) + 1;
+      if (rating === 'again') card.lapses = (card.lapses || 0) + 1;
+      state.cardReviewTotal++;
+      state.reviewLog[t] = (state.reviewLog[t] || 0) + 1;
+      pruneReviewLog();
+    }
+    function syncCards() {
+      if (!bridge) return;
+      try {
+        const m = {};
+        state.cards.forEach(c => { m[c.due] = (m[c.due] || 0) + 1; });
+        bridge.setCards(JSON.stringify(m));
+      } catch {}
+    }
+    function dueCount() { return dueCards('all').length; }
+
+    function renderMemoTab(content) {
+      const due = dueCount();
+      const open = state.mistakes.filter(m => !m.fixed).length;
+      const seg = [['review', `المراجعة${due ? ` (${due})` : ''}`], ['mistakes', `الأخطاء (${open})`], ['cards', `البطاقات (${state.cards.length})`]]
+        .map(([k, label]) => `<button class="btn ${k === memoView ? 'active' : ''}" type="button" data-memo-view="${k}">${label}</button>`).join('');
+      const body = memoView === 'review' ? memoReviewHtml() : memoView === 'mistakes' ? memoMistakesHtml() : memoCardsHtml();
+      content.innerHTML = `<div class="lesson"><div class="filters seg">${seg}</div></div>${body}`;
+      content.querySelectorAll('[data-memo-view]').forEach(b => b.onclick = () => {
+        playSound('click'); memoView = b.dataset.memoView; animateNext = true; render();
+      });
+      if (memoView === 'review') bindMemoReview(content);
+      else if (memoView === 'mistakes') bindMistakes(content);
+      else bindCards(content);
+    }
+
+    // ---------- المراجعة ----------
+    function memoReviewHtml() {
+      if (!state.cards.length) {
+        return `<div class="lesson"><div class="sec-title">مفيش بطاقات لسه</div>
+          <div class="muted">اعمل بطاقات للقواعد والتعريفات اللي محتاج تحفظها، أو حوّل سؤال من دفتر الأخطاء لبطاقة.</div>
+          <div class="row-actions"><button class="btn primary" type="button" data-memo-view="cards">إضافة بطاقة</button></div></div>`;
+      }
+      if (memoSession) return sessionHtml();
+      const today = todayKey();
+      const due = dueCards(memoSub);
+      const boxes = [0, 0, 0, 0, 0, 0];
+      state.cards.forEach(c => boxes[c.box]++);
+      const maxBox = Math.max(1, ...boxes);
+      const BOX_NAMES = ['جديدة / نسيتها', 'صندوق 1', 'صندوق 2', 'صندوق 3', 'صندوق 4', 'محفوظة'];
+      let head;
+      if (due.length) {
+        head = `<div class="plan-line">مستحق للمراجعة: ${num(due.length)} بطاقة</div>
+          <div class="form-grid" style="margin-top:8px;">${allSubjectsSelect('memoSub', memoSub)}
+          <button class="btn primary" type="button" data-start>ابدأ المراجعة</button></div>`;
+      } else {
+        const future = state.cards.filter(c => c.due > today).sort((a, b) => a.due.localeCompare(b.due));
+        const nxt = future[0];
+        const n = nxt ? future.filter(c => c.due === nxt.due).length : 0;
+        head = `<div class="plan-line">خلصت مراجعة ${memoSub === 'all' ? 'النهارده' : 'المادة دي'}</div>
+          ${nxt ? `<div class="muted plan-note">أقرب مراجعة ${inDays(daysUntil(nxt.due))}: ${num(n)} بطاقة</div>` : ''}
+          <div class="form-grid" style="margin-top:8px;">${allSubjectsSelect('memoSub', memoSub)}</div>`;
+      }
+      const bars = boxes.map((n, i) => `<div class="srow-col"><div class="row-between"><span>${BOX_NAMES[i]}</span><span class="muted">${num(n)}</span></div>
+        <div class="mini-bar" style="--w:${Math.round(n / maxBox * 100)}%;--tc:var(--accent)"><i></i></div></div>`).join('');
+      return `<div class="lesson"><div class="sec-title">مراجعة النهارده</div>${head}</div>
+        <div class="lesson"><div class="sec-title">توزيع البطاقات</div>${bars}
+        <div class="muted plan-note">كل ما بتفتكر البطاقة صح، بتتنقل لصندوق أعلى وبتظهر بعد وقت أطول.</div></div>`;
+    }
+    function sessionHtml() {
+      const s = memoSession;
+      while (!s.done && s.i < s.queue.length && !state.cards.some(c => c.id === s.queue[s.i])) s.i++;
+      if (s.i >= s.queue.length) s.done = true;
+      if (s.done) {
+        const c = s.counts;
+        return `<div class="lesson"><div class="sec-title">خلصت الجلسة</div>
+          <div class="tiles"><div class="tile"><b>${c.good}</b><span class="muted">عرفتها</span></div>
+          <div class="tile"><b>${c.hard}</b><span class="muted">صعبة</span></div>
+          <div class="tile"><b>${c.again}</b><span class="muted">نسيتها</span></div>
+          <div class="tile"><b>${c.good + c.hard + c.again}</b><span class="muted">إجمالي الردود</span></div></div>
+          <div class="row-actions"><button class="btn primary" type="button" data-endsession>تمام</button></div></div>`;
+      }
+      const card = state.cards.find(x => x.id === s.queue[s.i]);
+      const t = todayKey();
+      const prev = r => inDays(applyRating(card, r, t).days);
+      const isEn = (CURRICULUM.find(x => x.id === card.subject) || {}).isEn;
+      return `<div class="lesson flash">
+        <div class="row-between">${subjectChip(card.subject)}<span class="muted">${num(`${Math.min(s.i + 1, s.queue.length)}/${s.queue.length}`)}</span></div>
+        <div class="flash-face ${isEn ? 'ltr-text' : ''}">${esc(card.front)}</div>
+        ${s.shown ? `<div class="flash-face back ${isEn ? 'ltr-text' : ''}">${esc(card.back)}</div>
+          <div class="rate-row">
+            <button class="btn" type="button" data-rate="again">نسيتها<small>${prev('again')}</small></button>
+            <button class="btn" type="button" data-rate="hard">صعبة<small>${prev('hard')}</small></button>
+            <button class="btn primary" type="button" data-rate="good">عرفتها<small>${prev('good')}</small></button>
+          </div>`
+        : '<div class="row-actions"><button class="btn primary" type="button" data-show>اعرض الإجابة</button></div>'}
+        <div class="row-actions"><button class="btn" type="button" data-endsession>إنهاء الجلسة</button></div>
+      </div>`;
+    }
+    function bindMemoReview(content) {
+      const sel = content.querySelector('#memoSub');
+      if (sel) sel.onchange = () => { memoSub = sel.value; render(); };
+      const start = content.querySelector('[data-start]');
+      if (start) start.onclick = () => {
+        const queue = dueCards(memoSub).map(c => c.id);
+        if (!queue.length) return;
+        playSound('click');
+        memoSession = { queue, i: 0, shown: false, done: false, counts: { again: 0, hard: 0, good: 0 } };
+        render();
+      };
+      const show = content.querySelector('[data-show]');
+      if (show) show.onclick = () => { memoSession.shown = true; render(); };
+      content.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => {
+        const s = memoSession, rating = b.dataset.rate;
+        const card = state.cards.find(c => c.id === s.queue[s.i]);
+        if (card) {
+          rateCard(card, rating);
+          s.counts[rating]++;
+          if (rating === 'again') s.queue.push(card.id);
+          save(); syncCards();
+        }
+        playSound('click');
+        s.i++; s.shown = false;
+        render();
+      });
+      content.querySelectorAll('[data-endsession]').forEach(b => b.onclick = () => { memoSession = null; render(); });
+    }
+
+    // ---------- دفتر الأخطاء ----------
+    function memoMistakesHtml() {
+      const list = state.mistakes
+        .filter(m => (mistSub === 'all' || m.subject === mistSub) && (mistStatus === 'all' || (mistStatus === 'open') === !m.fixed))
+        .sort((a, b) => b.at - a.at);
+      const shown = list.slice(0, mistShow);
+      const statusBtns = [['open', 'محتاج مراجعة'], ['fixed', 'اتصلّح'], ['all', 'الكل']]
+        .map(([k, l]) => `<button class="btn ${k === mistStatus ? 'active' : ''}" type="button" data-mstatus="${k}">${l}</button>`).join('');
+      const items = shown.map(m => {
+        const lessonTitle = m.lesson && LESSON_INFO[m.lesson] ? LESSON_INFO[m.lesson].title : '';
+        const hasCard = state.cards.some(c => c.src === m.id);
+        return `<div class="lesson ${m.fixed ? 'is-fixed' : ''}" data-text="${esc((m.q + ' ' + m.a + ' ' + lessonTitle).toLowerCase())}">
+          <div class="row-between">${subjectChip(m.subject)}<span class="muted">${relDay(localDayKey(new Date(m.at)))}</span></div>
+          ${lessonTitle ? `<div class="muted">${esc(lessonTitle)}</div>` : ''}
+          <div class="mem-q">${esc(m.q)}</div>
+          <details><summary>الإجابة الصح</summary><div class="mem-a">${esc(m.a)}</div></details>
+          <div class="tags">${m.why ? `<span class="count-badge">${m.why}</span>` : ''}${m.fixed ? '<span class="count-badge hot">اتصلّح</span>' : ''}</div>
+          <div class="row-actions">
+            <button class="btn" type="button" data-mfix="${m.id}">${m.fixed ? 'رجّعه للمراجعة' : 'اتصلّح'}</button>
+            <button class="btn" type="button" data-mcard="${m.id}" ${hasCard ? 'disabled' : ''}>${hasCard ? 'اتحوّل لبطاقة' : 'حوّل لبطاقة'}</button>
+            <button class="btn" type="button" data-mdel="${m.id}">حذف</button>
+          </div></div>`;
+      }).join('');
+      return `<div class="lesson"><div class="sec-title">تسجيل خطأ جديد</div>
+        <div class="form-grid">
+          <select id="mSub">${subjectOptions(lastSubject)}</select>
+          <select id="mLesson">${lessonOptions(lastSubject)}</select>
+          <textarea id="mQ" rows="3" maxlength="600" placeholder="السؤال أو الخطأ"></textarea>
+          <textarea id="mA" rows="3" maxlength="600" placeholder="الإجابة الصح"></textarea>
+          <select id="mWhy"><option value="">سبب الغلط (اختياري)</option>${REASONS.map(r => `<option>${r}</option>`).join('')}</select>
+          <button class="btn primary" id="mAdd" type="button">حفظ الخطأ</button>
+          <div class="muted" id="mMsg"></div>
+        </div></div>
+        <div class="lesson"><div class="form-grid">
+          ${allSubjectsSelect('mFilter', mistSub)}
+          <div class="filters">${statusBtns}</div>
+          <input id="mSearch" placeholder="ابحث في الأخطاء..." />
+        </div></div>
+        <div id="mList">${items || '<div class="muted empty-note">مفيش أخطاء بالفلتر ده.</div>'}</div>
+        ${list.length > shown.length ? `<div class="row-actions"><button class="btn" type="button" id="mMore">عرض المزيد (${list.length - shown.length})</button></div>` : ''}`;
+    }
+    function bindMistakes(content) {
+      const subSel = content.querySelector('#mSub');
+      subSel.onchange = () => { content.querySelector('#mLesson').innerHTML = lessonOptions(subSel.value); };
+      content.querySelector('#mAdd').onclick = () => {
+        const msg = content.querySelector('#mMsg');
+        const q = content.querySelector('#mQ').value.trim().slice(0, 600);
+        const a = content.querySelector('#mA').value.trim().slice(0, 600);
+        if (!q) { msg.textContent = 'اكتب السؤال أو الخطأ'; return; }
+        if (!a) { msg.textContent = 'اكتب الإجابة الصح'; return; }
+        if (state.mistakes.length >= 500) { msg.textContent = 'وصلت للحد الأقصى (500)، احذف القديم الأول'; return; }
+        state.mistakes.push({
+          id: newId('m'), subject: subSel.value, lesson: content.querySelector('#mLesson').value,
+          q, a, why: content.querySelector('#mWhy').value, at: Date.now(), fixed: false
+        });
+        lastSubject = subSel.value;
+        save(); playSound('click'); render();
+      };
+      const f = content.querySelector('#mFilter');
+      f.onchange = () => { mistSub = f.value; mistShow = 30; render(); };
+      content.querySelectorAll('[data-mstatus]').forEach(b => b.onclick = () => { mistStatus = b.dataset.mstatus; mistShow = 30; render(); });
+      const more = content.querySelector('#mMore');
+      if (more) more.onclick = () => { mistShow += 30; render(); };
+      bindRowSearch(content.querySelector('#mSearch'), content.querySelector('#mList'));
+      content.querySelectorAll('[data-mfix]').forEach(b => b.onclick = () => {
+        const m = state.mistakes.find(x => x.id === b.dataset.mfix);
+        if (!m) return;
+        m.fixed = !m.fixed; save(); playSound('click'); render();
+      });
+      content.querySelectorAll('[data-mcard]').forEach(b => b.onclick = () => {
+        const m = state.mistakes.find(x => x.id === b.dataset.mcard);
+        if (!m || state.cards.some(c => c.src === m.id)) return;
+        if (state.cards.length >= 1000) { showToast('وصلت للحد الأقصى للبطاقات (1000)'); return; }
+        state.cards.push({ id: newId('c'), subject: m.subject, front: m.q, back: m.a, box: 0, due: todayKey(), reps: 0, lapses: 0, src: m.id });
+        save(); syncCards(); playSound('click'); render();
+      });
+      content.querySelectorAll('[data-mdel]').forEach(b => armDelete(b, () => {
+        state.mistakes = state.mistakes.filter(x => x.id !== b.dataset.mdel);
+        save(); render();
+      }));
+    }
+
+    // ---------- البطاقات ----------
+    function memoCardsHtml() {
+      const t = todayKey();
+      const list = state.cards.filter(c => cardSub === 'all' || c.subject === cardSub)
+        .sort((a, b) => a.due.localeCompare(b.due));
+      const shown = list.slice(0, cardShow);
+      const items = shown.map(c => {
+        const d = daysUntil(c.due);
+        const status = c.reps === 0 ? 'جديدة' : d <= 0 ? 'مستحقة النهارده' : `المراجعة ${inDays(d)}`;
+        return `<div class="lesson" data-text="${esc((c.front + ' ' + c.back).toLowerCase())}">
+          <div class="row-between">${subjectChip(c.subject)}<span class="count-badge ${c.due <= t ? 'hot' : ''}">${status}</span></div>
+          <div class="mem-q">${esc(c.front)}</div>
+          <details><summary>الإجابة</summary><div class="mem-a">${esc(c.back)}</div></details>
+          <div class="muted">الصندوق ${num(c.box)} · مراجعات ${num(c.reps)}${c.lapses ? ` · نسيان ${num(c.lapses)}` : ''}</div>
+          <div class="row-actions"><button class="btn" type="button" data-cdel="${c.id}">حذف</button></div></div>`;
+      }).join('');
+      return `<div class="lesson"><div class="sec-title">إضافة بطاقة</div>
+        <div class="form-grid">
+          <select id="cSub">${subjectOptions(lastSubject)}</select>
+          <textarea id="cFront" rows="2" maxlength="600" placeholder="الوش (السؤال أو المصطلح)"></textarea>
+          <textarea id="cBack" rows="3" maxlength="600" placeholder="الضهر (الإجابة أو التعريف)"></textarea>
+          <button class="btn primary" id="cAdd" type="button">إضافة البطاقة</button>
+          <div class="muted" id="cMsg"></div>
+        </div></div>
+        <div class="lesson"><div class="form-grid">
+          ${allSubjectsSelect('cFilter', cardSub)}
+          <input id="cSearch" placeholder="ابحث في البطاقات..." />
+        </div></div>
+        <div id="cList">${items || '<div class="muted empty-note">مفيش بطاقات بالفلتر ده.</div>'}</div>
+        ${list.length > shown.length ? `<div class="row-actions"><button class="btn" type="button" id="cMore">عرض المزيد (${list.length - shown.length})</button></div>` : ''}`;
+    }
+    function bindCards(content) {
+      content.querySelector('#cAdd').onclick = () => {
+        const msg = content.querySelector('#cMsg');
+        const front = content.querySelector('#cFront').value.trim().slice(0, 600);
+        const back = content.querySelector('#cBack').value.trim().slice(0, 600);
+        const subject = content.querySelector('#cSub').value;
+        if (!front || !back) { msg.textContent = 'اكتب الوش والضهر'; return; }
+        if (state.cards.length >= 1000) { msg.textContent = 'وصلت للحد الأقصى (1000 بطاقة)'; return; }
+        if (state.cards.some(c => c.subject === subject && c.front === front)) { msg.textContent = 'البطاقة دي موجودة قبل كده'; return; }
+        state.cards.push({ id: newId('c'), subject, front, back, box: 0, due: todayKey(), reps: 0, lapses: 0, src: '' });
+        lastSubject = subject;
+        save(); syncCards(); playSound('click'); render();
+      };
+      const f = content.querySelector('#cFilter');
+      f.onchange = () => { cardSub = f.value; cardShow = 30; render(); };
+      const more = content.querySelector('#cMore');
+      if (more) more.onclick = () => { cardShow += 30; render(); };
+      bindRowSearch(content.querySelector('#cSearch'), content.querySelector('#cList'));
+      content.querySelectorAll('[data-cdel]').forEach(b => armDelete(b, () => {
+        state.cards = state.cards.filter(c => c.id !== b.dataset.cdel);
+        save(); syncCards(); render();
+      }));
+    }
+
+    // ====================== درجاتي ======================
+    const GRADE_KINDS = { test: 'اختبار', hw: 'واجب', exam: 'امتحان' };
+    let gradeSub = 'all', gradeShow = 20;
+    const gradePct = g => g.score / g.max * 100;
+    const avg = arr => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
+
+    function gradeChartSvg(points) {
+      const W = 320, H = 150, L = 30, R = 10, T = 10, B = 22, n = points.length;
+      const x = i => (n === 1 ? (W + L - R) / 2 : (W - R) - i * ((W - R - L) / (n - 1)));   // الأقدم على اليمين
+      const y = p => T + (100 - p) / 100 * (H - T - B);
+      const grid = [0, 50, 100].map(v => `<line class="g-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="g-txt" x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${v}</text>`).join('');
+      const line = n > 1 ? `<polyline class="g-line" fill="none" points="${points.map((p, i) => `${x(i).toFixed(1)},${y(p.pct).toFixed(1)}`).join(' ')}"/>` : '';
+      const dots = points.map((p, i) => `<circle class="g-dot" cx="${x(i).toFixed(1)}" cy="${y(p.pct).toFixed(1)}" r="4" style="fill:var(--c-${p.subject})"><title>${Math.round(p.pct)}%</title></circle>`).join('');
+      const lbl = (i, anchor) => { const d = parseDay(points[i].date); return `<text class="g-txt" x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="${anchor}">${d.getDate()}/${d.getMonth() + 1}</text>`; };
+      const labels = n === 1 ? lbl(0, 'middle') : lbl(0, 'end') + lbl(n - 1, 'start');
+      return `<svg class="g-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="منحنى الدرجات">${grid}${line}${dots}${labels}</svg>`;
+    }
+
+    function renderGradesTab(content) {
+      const sorted = state.grades.slice().sort((a, b) => a.date.localeCompare(b.date) || a.at - b.at);
+      const bySub = {};
+      sorted.forEach(g => { (bySub[g.subject] = bySub[g.subject] || []).push(g); });
+      const cut30 = localDayKey(offsetDate(29));
+      const min30 = {};
+      state.sessions.forEach(s => { if (s.d >= cut30) min30[s.s] = (min30[s.s] || 0) + s.m; });
+
+      const rows = SUBJECT_IDS.filter(id => bySub[id]).map(id => {
+        const arr = bySub[id].map(gradePct);
+        const a = avg(arr);
+        let trend = 'ثابت', cls = '';
+        if (arr.length >= 4) {
+          const recent = avg(arr.slice(-3)), before = avg(arr.slice(0, -3));
+          if (recent - before >= 3) { trend = 'في تحسّن'; cls = 'up'; }
+          else if (before - recent >= 3) { trend = 'في نزول'; cls = 'down'; }
+        } else trend = 'محتاج درجات أكتر';
+        return { id, a, n: arr.length, last: arr[arr.length - 1], trend, cls, min: min30[id] || 0 };
+      });
+      const all = sorted.map(gradePct);
+      let insight = '';
+      if (rows.length >= 2) {
+        const weakest = rows.reduce((p, c) => (c.a < p.a ? c : p));
+        const strongest = rows.reduce((p, c) => (c.a > p.a ? c : p));
+        const avgMin = avg(rows.map(r => r.min));
+        insight = `<div class="plan-line">أضعف مادة: ${SUBJ_NAME[weakest.id]} ${num(`${Math.round(weakest.a)}%`)} · أقوى مادة: ${SUBJ_NAME[strongest.id]} ${num(`${Math.round(strongest.a)}%`)}</div>
+          <div class="muted plan-note">ذاكرت في ${SUBJ_NAME[weakest.id]} ${fmtMin(weakest.min)} آخر 30 يوم${weakest.min < avgMin * 0.8 ? '، وده أقل من باقي المواد. ممكن تدّيها وقت أكتر.' : '.'}</div>`;
+      } else if (rows.length === 1) {
+        insight = '<div class="muted plan-note">سجّل درجات في مادة تانية عشان تقدر تقارن بينهم.</div>';
+      }
+
+      const pts = sorted.filter(g => gradeSub === 'all' || g.subject === gradeSub).slice(-24)
+        .map(g => ({ pct: gradePct(g), date: g.date, subject: g.subject }));
+      const chart = pts.length >= 2 ? gradeChartSvg(pts)
+        : '<div class="muted">سجّل درجتين على الأقل عشان يظهر المنحنى.</div>';
+
+      const list = state.grades.filter(g => gradeSub === 'all' || g.subject === gradeSub)
+        .sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
+      const shown = list.slice(0, gradeShow);
+      const items = shown.map(g => `<div class="srow">
+          <span>${subjectChip(g.subject)} <span class="muted">${GRADE_KINDS[g.kind]}${g.title ? ` · ${esc(g.title)}` : ''} · ${relDay(g.date)}</span></span>
+          <span><b>${num(`${g.score}/${g.max}`)}</b> <span class="muted">${num(`${Math.round(gradePct(g))}%`)}</span>
+          <button class="btn" type="button" data-gdel="${g.id}">حذف</button></span></div>`).join('');
+
+      content.innerHTML = `
+        ${state.grades.length ? `<div class="lesson"><div class="sec-title">مستواك</div>
+          <div class="tiles">
+            <div class="tile"><b>${num(`${Math.round(avg(all))}%`)}</b><span class="muted">المتوسط العام</span></div>
+            <div class="tile"><b>${num(state.grades.length)}</b><span class="muted">عدد الدرجات</span></div>
+          </div>${insight}</div>` : ''}
+        ${rows.length ? `<div class="lesson"><div class="sec-title">حسب المادة</div>${rows.map(r => `
+          <div class="srow-col"><div class="row-between">${subjectChip(r.id)}<span class="muted">${num(`${Math.round(r.a)}%`)} · ${num(r.n)} درجة · آخر درجة ${num(`${Math.round(r.last)}%`)}</span></div>
+          <div class="mini-bar" style="--w:${Math.round(r.a)}%;--tc:var(--c-${r.id})"><i></i></div>
+          <div class="muted"><span class="trend ${r.cls}">${r.trend}</span> · مذاكرة آخر 30 يوم: ${fmtMin(r.min)}</div></div>`).join('')}</div>` : ''}
+        <div class="lesson"><div class="row-between"><div class="sec-title">المنحنى</div>${allSubjectsSelect('gFilter', gradeSub)}</div>${chart}</div>
+        <div class="lesson"><div class="sec-title">تسجيل درجة</div>
+          <div class="form-grid">
+            <select id="gSub">${subjectOptions(lastSubject)}</select>
+            <select id="gKind">${Object.entries(GRADE_KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+            <input id="gTitle" maxlength="40" placeholder="اسم الاختبار (اختياري)" />
+            <div class="two-col"><input id="gScore" type="number" inputmode="decimal" min="0" step="0.5" placeholder="الدرجة" />
+            <input id="gMax" type="number" inputmode="decimal" min="1" max="1000" step="0.5" value="100" placeholder="من" /></div>
+            <input id="gDate" type="date" value="${todayKey()}" max="${todayKey()}" />
+            <button class="btn primary" id="gAdd" type="button">حفظ الدرجة</button>
+            <div class="muted" id="gMsg"></div>
+          </div></div>
+        <div class="lesson"><div class="sec-title">السجل</div>${items || '<div class="muted">لسه مفيش درجات.</div>'}</div>
+        ${list.length > shown.length ? `<div class="row-actions"><button class="btn" type="button" id="gMore">عرض المزيد (${list.length - shown.length})</button></div>` : ''}`;
+
+      content.querySelector('#gFilter').onchange = e => { gradeSub = e.target.value; gradeShow = 20; animateNext = false; render(); };
+      const more = content.querySelector('#gMore');
+      if (more) more.onclick = () => { gradeShow += 20; render(); };
+      content.querySelectorAll('[data-gdel]').forEach(b => armDelete(b, () => {
+        state.grades = state.grades.filter(g => g.id !== b.dataset.gdel);
+        save(); render();
+      }));
+      content.querySelector('#gAdd').onclick = () => {
+        const msg = content.querySelector('#gMsg');
+        const score = Math.round(Number(content.querySelector('#gScore').value) * 10) / 10;
+        const max = Math.round(Number(content.querySelector('#gMax').value) * 10) / 10;
+        const date = content.querySelector('#gDate').value;
+        if (!content.querySelector('#gScore').value || !Number.isFinite(score) || score < 0) { msg.textContent = 'اكتب الدرجة'; return; }
+        if (!(max > 0 && max <= 1000)) { msg.textContent = 'الدرجة النهائية لازم تكون بين 1 و1000'; return; }
+        if (score > max) { msg.textContent = 'الدرجة أكبر من الدرجة النهائية'; return; }
+        if (!DAY_RE.test(date)) { msg.textContent = 'اختار التاريخ'; return; }
+        if (daysUntil(date) > 0) { msg.textContent = 'مينفعش تسجّل درجة بتاريخ في المستقبل'; return; }
+        if (state.grades.length >= 500) { msg.textContent = 'وصلت للحد الأقصى (500 درجة)'; return; }
+        const subject = content.querySelector('#gSub').value;
+        state.grades.push({ id: newId('g'), subject, kind: content.querySelector('#gKind').value, title: content.querySelector('#gTitle').value.trim().slice(0, 40), score, max, date, at: Date.now() });
+        lastSubject = subject;
+        save(); playSound('click'); render();
+      };
+    }
+
+    // ====================== الجدول الأسبوعي ======================
+    const WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5];   // السبت أول الأسبوع (أرقام getDay)
+    const LEADS = [5, 10, 15, 30];
+
+    function syncTimetable() {
+      if (!bridge) return;
+      try {
+        const slots = state.timetable.map(t => ({ d: t.day, t: toMin(t.start), s: SUBJ_NAME[t.subject], u: t.dur }));
+        bridge.setTimetable(JSON.stringify(slots), state.ttLead, !!state.ttOn);
+      } catch {}
+    }
+
+    function renderTimetableTab(content) {
+      const todayIdx = new Date().getDay();
+      const planned = {};
+      state.timetable.forEach(t => { planned[t.subject] = (planned[t.subject] || 0) + t.dur; });
+      const wk = weekStartKey();
+      const actual = {};
+      state.sessions.forEach(s => { if (s.d >= wk) actual[s.s] = (actual[s.s] || 0) + s.m; });
+      const plannedTotal = Object.values(planned).reduce((a, b) => a + b, 0);
+
+      const summaryIds = SUBJECT_IDS.filter(id => planned[id] || actual[id]);
+      const summary = summaryIds.length ? `<div class="lesson"><div class="sec-title">المخطط والفعلي (من السبت)</div>
+        ${summaryIds.map(id => {
+          const p = planned[id] || 0, a = actual[id] || 0;
+          const pct = p ? Math.min(100, Math.round(a / p * 100)) : (a ? 100 : 0);
+          return `<div class="srow-col"><div class="row-between">${subjectChip(id)}<span class="muted">مخطط ${fmtMin(p)} · فعلي ${fmtMin(a)}</span></div>
+            <div class="mini-bar" style="--w:${pct}%;--tc:var(--c-${id})"><i></i></div></div>`;
+        }).join('')}
+        <div class="muted plan-note">إجمالي المخطط في الأسبوع: ${fmtMin(plannedTotal)}</div></div>` : '';
+
+      const days = WEEK_ORDER.map(di => {
+        const name = DAY_NAMES[di];
+        const slots = state.timetable.filter(t => t.day === di).sort((a, b) => toMin(a.start) - toMin(b.start));
+        const dayTotal = slots.reduce((a, t) => a + t.dur, 0);
+        return `<div class="lesson ${di === todayIdx ? 'today' : ''}">
+          <div class="row-between"><strong>${name}${di === todayIdx ? ' <span class="count-badge hot">النهارده</span>' : ''}</strong>
+            <span class="muted">${dayTotal ? fmtMin(dayTotal) : ''}</span></div>
+          <input value="${esc(state.schedule[name] || '')}" data-day="${name}" placeholder="هدف أو ملاحظة اليوم" style="margin-top:6px;" />
+          ${slots.map(t => `<div class="srow"><span>${fmtHM(toMin(t.start))} – ${fmtHM(toMin(t.start) + t.dur)} · ${subjectChip(t.subject)} <span class="muted">${fmtMin(t.dur)}</span></span>
+            <button class="btn" type="button" data-tdel="${t.id}">حذف</button></div>`).join('')}
+        </div>`;
+      }).join('');
+
+      content.innerHTML = `
+        <div class="lesson"><div class="sec-title">إضافة حصة</div>
+          <div class="form-grid">
+            <select id="tDay">${WEEK_ORDER.map(d => `<option value="${d}" ${d === todayIdx ? 'selected' : ''}>${DAY_NAMES[d]}</option>`).join('')}</select>
+            <select id="tSub">${subjectOptions(lastSubject)}</select>
+            <div class="two-col"><input id="tStart" type="time" value="16:00" />
+            <input id="tDur" type="number" inputmode="numeric" min="5" max="300" step="5" value="45" placeholder="المدة بالدقايق" /></div>
+            <button class="btn primary" id="tAdd" type="button">إضافة الحصة</button>
+            <div class="muted" id="tMsg"></div>
+          </div>
+          ${bridge ? `<div class="audio-row" style="margin-top:10px;">
+            <label class="chk"><input type="checkbox" id="tNotif" ${state.ttOn ? 'checked' : ''} /> تنبيه قبل كل حصة</label>
+            <select id="tLead" style="width:auto;">${LEADS.map(m => `<option value="${m}" ${m === state.ttLead ? 'selected' : ''}>قبلها بـ ${m} دقيقة</option>`).join('')}</select></div>` : ''}
+        </div>
+        ${summary}
+        ${days}`;
+
+      content.querySelectorAll('input[data-day]').forEach(inp => {
+        inp.onchange = () => { state.schedule[inp.dataset.day] = inp.value; save(); };
+      });
+      content.querySelectorAll('[data-tdel]').forEach(b => armDelete(b, () => {
+        state.timetable = state.timetable.filter(t => t.id !== b.dataset.tdel);
+        save(); syncTimetable(); render();
+      }));
+      const notif = content.querySelector('#tNotif');
+      if (notif) {
+        notif.onchange = () => {
+          state.ttOn = notif.checked; save();
+          if (state.ttOn) { try { bridge.requestNotifPermission(); } catch {} }
+          syncTimetable();
+        };
+        content.querySelector('#tLead').onchange = e => { state.ttLead = Number(e.target.value); save(); syncTimetable(); };
+      }
+      content.querySelector('#tAdd').onclick = () => {
+        const msg = content.querySelector('#tMsg');
+        const day = Number(content.querySelector('#tDay').value);
+        const subject = content.querySelector('#tSub').value;
+        const start = content.querySelector('#tStart').value;
+        const dur = Math.round(Number(content.querySelector('#tDur').value));
+        if (!isHM(start)) { msg.textContent = 'اختار وقت البداية'; return; }
+        if (!(dur >= 5 && dur <= 300)) { msg.textContent = 'المدة لازم تكون من 5 لـ 300 دقيقة'; return; }
+        const s = toMin(start);
+        if (s + dur > 1440) { msg.textContent = 'الحصة لازم تخلص قبل منتصف الليل'; return; }
+        const clash = state.timetable.find(t => t.day === day && s < toMin(t.start) + t.dur && toMin(t.start) < s + dur);
+        if (clash) { msg.textContent = `فيه حصة ${SUBJ_NAME[clash.subject]} في نفس الوقت (${fmtHM(toMin(clash.start))})`; return; }
+        if (state.timetable.length >= 70) { msg.textContent = 'وصلت للحد الأقصى (70 حصة)'; return; }
+        state.timetable.push({ id: newId('t'), day, subject, start, dur });
+        lastSubject = subject;
+        save(); syncTimetable(); playSound('click'); render();
+      };
+    }
+
+    // ====================== الإنجازات والتحدي الأسبوعي ======================
+    const CHALLENGES = [
+      { type: 'minutes', title: 'ذاكر 5 ساعات الأسبوع ده', target: 300, unit: 'دقيقة', val: w => w.minutes },
+      { type: 'lessons', title: 'خلّص 10 دروس الأسبوع ده', target: 10, unit: 'درس', val: w => w.lessons },
+      { type: 'days', title: 'ذاكر في 5 أيام مختلفة', target: 5, unit: 'يوم', val: w => w.days },
+      { type: 'cards', title: 'راجع 40 بطاقة حفظ', target: 40, unit: 'بطاقة', val: w => w.reviews, need: () => state.cards.length >= 10 },
+      { type: 'subjects', title: 'ذاكر 4 مواد مختلفة', target: 4, unit: 'مادة', val: w => w.subjects },
+      { type: 'sessions', title: 'اعمل 10 جلسات تركيز', target: 10, unit: 'جلسة', val: w => w.sessions }
+    ];
+    const BADGES = [
+      { id: 'first_session', icon: '⏱', name: 'أول جلسة', desc: 'سجّل أول جلسة مذاكرة', target: 1, val: v => v.sessions },
+      { id: 'sessions_25', icon: '⏳', name: '25 جلسة', desc: 'اعمل 25 جلسة تركيز', target: 25, val: v => v.sessions },
+      { id: 'hours_10', icon: '🕐', name: '10 ساعات', desc: 'ذاكر 10 ساعات إجمالي', target: 10, val: v => Math.floor(v.minutes / 60) },
+      { id: 'hours_50', icon: '🕑', name: '50 ساعة', desc: 'ذاكر 50 ساعة إجمالي', target: 50, val: v => Math.floor(v.minutes / 60) },
+      { id: 'week_5h', icon: '💪', name: 'أسبوع قوي', desc: '5 ساعات مذاكرة في أسبوع واحد', target: 5, val: v => Math.floor(v.bestWeek / 60) },
+      { id: 'streak_3', icon: '🔥', name: 'ستريك 3 أيام', desc: 'ذاكر 3 أيام ورا بعض', target: 3, val: v => v.bestStreak },
+      { id: 'streak_7', icon: '🔥', name: 'ستريك أسبوع', desc: 'ذاكر 7 أيام ورا بعض', target: 7, val: v => v.bestStreak },
+      { id: 'streak_30', icon: '🌋', name: 'ستريك شهر', desc: 'ذاكر 30 يوم ورا بعض', target: 30, val: v => v.bestStreak },
+      { id: 'lessons_10', icon: '📖', name: '10 دروس', desc: 'خلّص 10 دروس', target: 10, val: v => v.lessons },
+      { id: 'lessons_50', icon: '📚', name: '50 درس', desc: 'خلّص 50 درس', target: 50, val: v => v.lessons },
+      { id: 'lessons_100', icon: '🎓', name: '100 درس', desc: 'خلّص 100 درس', target: 100, val: v => v.lessons },
+      { id: 'subject_done', icon: '🏆', name: 'مادة كاملة', desc: 'خلّص كل دروس مادة', target: 1, val: v => v.subjectsDone },
+      { id: 'all_subjects', icon: '🌟', name: 'كل المواد', desc: 'ذاكر كل المواد بالمؤقت', target: SUBJECT_IDS.length, val: v => v.sessionSubjects },
+      { id: 'cards_50', icon: '🃏', name: '50 مراجعة', desc: 'راجع 50 بطاقة حفظ', target: 50, val: v => v.reviews },
+      { id: 'cards_300', icon: '🧠', name: '300 مراجعة', desc: 'راجع 300 بطاقة حفظ', target: 300, val: v => v.reviews },
+      { id: 'mistakes_10', icon: '✅', name: 'صلّحت 10 أخطاء', desc: 'علّم 10 أخطاء إنها اتصلّحت', target: 10, val: v => v.fixed },
+      { id: 'exam_planned', icon: '📅', name: 'مخطط للامتحان', desc: 'أضف أول امتحان', target: 1, val: v => v.exams },
+      { id: 'first_grade', icon: '📝', name: 'أول درجة', desc: 'سجّل أول درجة', target: 1, val: v => v.grades },
+      { id: 'grade_90', icon: '🎯', name: '90% أو أكتر', desc: 'خد 90% في اختبار', target: 1, val: v => v.grades90 },
+      { id: 'timetable', icon: '🗓', name: 'جدول جاهز', desc: 'ضيف 5 حصص في جدولك', target: 5, val: v => v.slots },
+      { id: 'challenge_1', icon: '🏅', name: 'أول تحدي', desc: 'خلّص تحدي أسبوعي', target: 1, val: v => v.challenges },
+      { id: 'challenge_4', icon: '🥇', name: '4 تحديات', desc: 'خلّص 4 تحديات أسبوعية', target: 4, val: v => v.challenges }
+    ];
+
+    function weekStats(wk) {
+      const t = todayKey();
+      const set = new Set();
+      for (let i = 0; i < 7; i++) { const k = addDays(wk, i); if (k <= t) set.add(k); }
+      let minutes = 0, sessions = 0, lessons = 0, reviews = 0;
+      const subjects = new Set(), active = new Set();
+      state.sessions.forEach(s => { if (set.has(s.d)) { minutes += s.m; sessions++; subjects.add(s.s); active.add(s.d); } });
+      CURRICULUM.filter(isSubject).forEach(sub => sub.units.forEach(u => u.lessons.forEach(({ id }) => {
+        const d = getLessonData(id);
+        if (d.prior || !d.done || !d.completedAt) return;
+        const k = localDayKey(new Date(d.completedAt));
+        if (set.has(k)) { lessons++; subjects.add(sub.id); active.add(k); }
+      })));
+      set.forEach(k => { const r = state.reviewLog[k] || 0; reviews += r; if (r) active.add(k); });
+      return { minutes, sessions, lessons, reviews, subjects: subjects.size, days: active.size };
+    }
+    function pickChallenge(wk) {
+      const [y, m, d] = wk.split('-').map(Number);
+      const epochWeek = Math.floor(Date.UTC(y, m - 1, d) / 86400000 / 7);
+      for (let i = 0; i < CHALLENGES.length; i++) {
+        const c = CHALLENGES[(epochWeek + i) % CHALLENGES.length];
+        if (!c.need || c.need()) return c;
+      }
+      return CHALLENGES[0];
+    }
+    function badgeValues(st) {
+      const wkMin = {};
+      let minutes = 0;
+      state.sessions.forEach(s => { const k = weekStartKey(s.d); wkMin[k] = (wkMin[k] || 0) + s.m; minutes += s.m; });
+      const sub = Object.values(st.bySub);
+      return {
+        sessions: state.sessions.length, minutes, bestWeek: Math.max(0, ...Object.values(wkMin)),
+        bestStreak: state.bestStreak, lessons: sub.reduce((a, x) => a + x.done, 0),
+        subjectsDone: sub.filter(x => x.total > 0 && x.done === x.total).length,
+        sessionSubjects: new Set(state.sessions.map(s => s.s)).size,
+        reviews: state.cardReviewTotal, fixed: state.mistakes.filter(m => m.fixed).length,
+        exams: state.exams.length, grades: state.grades.length,
+        grades90: state.grades.filter(g => gradePct(g) >= 90).length, slots: state.timetable.length,
+        challenges: Object.values(state.challenges).filter(c => c.done).length
+      };
+    }
+    let badgesSilent = badgesFirstRun;
+    function checkBadges(st) {
+      st = st || computeStats();
+      let dirty = false;
+      if (st.streak > state.bestStreak) { state.bestStreak = st.streak; dirty = true; }
+
+      const wk = weekStartKey(), ch = pickChallenge(wk);
+      let challengeDone = false;
+      if (ch.val(weekStats(wk)) >= ch.target && !(state.challenges[wk] && state.challenges[wk].done)) {
+        state.challenges[wk] = { type: ch.type, done: true, at: Date.now() };
+        challengeDone = true; dirty = true;
+      }
+      const v = badgeValues(st), fresh = [];
+      BADGES.forEach(b => {
+        if (!state.badges[b.id] && b.val(v) >= b.target) { state.badges[b.id] = Date.now(); fresh.push(b); dirty = true; }
+      });
+      if (dirty) save();
+      if (badgesSilent) { badgesSilent = false; return; }
+      if (challengeDone) showToast('خلّصت تحدي الأسبوع 🏅');
+      else if (fresh.length === 1) showToast(`إنجاز جديد: ${fresh[0].icon} ${fresh[0].name}`);
+      else if (fresh.length > 1) showToast(`${fresh.length} إنجازات جديدة`);
+    }
+
+    function renderBadgesTab(content) {
+      const st = computeStats();
+      const wk = weekStartKey(), ch = pickChallenge(wk), w = weekStats(wk), prog = ch.val(w);
+      const done = !!(state.challenges[wk] && state.challenges[wk].done);
+      const pct = Math.min(100, Math.round(prog / ch.target * 100));
+      const daysLeft = 7 - ((new Date().getDay() + 1) % 7);
+      const v = badgeValues(st);
+      const unlocked = BADGES.filter(b => state.badges[b.id]).length;
+      const cards = BADGES.map(b => {
+        const on = !!state.badges[b.id];
+        const val = Math.min(b.val(v), b.target);
+        return `<div class="badge-card ${on ? 'on' : ''}">
+          <div class="badge-icon">${b.icon}</div>
+          <div class="badge-name">${b.name}</div>
+          <div class="muted">${b.desc}</div>
+          ${on ? `<div class="muted">${relDay(localDayKey(new Date(state.badges[b.id])))}</div>`
+            : `<div class="mini-bar" style="--w:${Math.round(val / b.target * 100)}%;--tc:var(--accent)"><i></i></div><div class="muted">${num(`${val}/${b.target}`)}</div>`}
+        </div>`;
+      }).join('');
+      content.innerHTML = `
+        <div class="lesson"><div class="row-between"><div class="sec-title">تحدي الأسبوع</div>
+          <span class="count-badge ${done ? 'hot' : ''}">${done ? 'خلصت التحدي' : `باقي ${daysLeft} ${daysLeft <= 10 ? 'أيام' : 'يوم'}`}</span></div>
+          <div class="plan-line">${ch.title}</div>
+          <div class="mini-bar goal" style="--w:${pct}%;--tc:var(--accent)"><i></i></div>
+          <div class="muted">${num(`${Math.min(prog, 99999)}/${ch.target}`)} ${ch.unit} · تحديات مكتملة: ${num(v.challenges)}</div>
+        </div>
+        <div class="lesson"><div class="row-between"><div class="sec-title">إنجازاتك</div><span class="muted">${num(`${unlocked}/${BADGES.length}`)}</span></div>
+          <div class="badge-grid">${cards}</div></div>`;
+    }
+
     function render(checkStreakSound = false) {
       document.body.classList.toggle('dark', state.dark);
       document.getElementById('themeBtn').textContent = state.dark ? 'أبيض' : 'أسود';
@@ -1475,6 +2229,7 @@
         setAudioStatus('تم تحديث الستريك');
       }
       prevStreak = st.streak;
+      checkBadges(st);
 
       const target = dailyTarget();
       const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -1493,7 +2248,8 @@
       const examSoon = upcomingExamCount();
       tabsEl.innerHTML = CURRICULUM.map(s => {
         const label = s.isPrior && st.priorCount ? `${s.name} (${st.priorCount})`
-          : s.isExams && examSoon ? `${s.name} (${examSoon})` : s.name;
+          : s.isExams && examSoon ? `${s.name} (${examSoon})`
+          : s.isMemo && dueCount() ? `${s.name} (${dueCount()})` : s.name;
         let bar = '';
         if (isSubject(s)) {
           const sp = st.bySub[s.id] || { done: 0, total: 0 };
@@ -1526,28 +2282,16 @@
 
       drawTimerSub();
 
-      if (sub.isExams || sub.isStats) {
+      if (sub.isExams || sub.isStats || sub.isMemo || sub.isGrades || sub.isBadges || sub.isSchedule) {
         filterCard.style.display = 'none';
-        if (sub.isExams) renderExamsTab(content, st); else renderStatsTab(content);
+        if (sub.isExams) renderExamsTab(content, st);
+        else if (sub.isStats) renderStatsTab(content);
+        else if (sub.isMemo) renderMemoTab(content);
+        else if (sub.isGrades) renderGradesTab(content);
+        else if (sub.isBadges) renderBadgesTab(content);
+        else renderTimetableTab(content);
         playEnter(content);
         justKey = null; justOpened = null;
-        return;
-      }
-
-      if (sub.isSchedule) {
-        filterCard.style.display = 'none';
-        content.innerHTML = Object.entries(state.schedule).map(([day, val]) => `
-          <div class="lesson">
-            <div class="lesson-top">
-              <strong>${day}</strong>
-              <input value="${escapeHtml(val)}" data-day="${day}" style="max-width:260px;" />
-            </div>
-          </div>
-        `).join('');
-        content.querySelectorAll('input[data-day]').forEach(inp => {
-          inp.onchange = () => { state.schedule[inp.dataset.day] = inp.value; save(); };
-        });
-        animateNext = false;
         return;
       }
 
@@ -1831,6 +2575,8 @@
       document.addEventListener('visibilitychange', () => { if (!document.hidden) window.refreshAlerts(); });
       applyReminder();
       syncExams();
+      syncCards();
+      syncTimetable();
       window.refreshAlerts();
     }
 

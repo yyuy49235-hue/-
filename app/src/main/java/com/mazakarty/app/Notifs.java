@@ -18,27 +18,33 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.Calendar;
+import java.util.Iterator;
+import java.util.Locale;
 
 /** Channels, notifications and alarm scheduling shared by the activity, receiver and service. */
 final class Notifs {
     static final String PREFS = "mz_prefs";
     static final String ACTION_TIMER_END = "com.mazakarty.app.TIMER_END";
     static final String ACTION_REMINDER = "com.mazakarty.app.REMINDER";
+    static final String ACTION_SLOT = "com.mazakarty.app.SLOT";
 
     static final int ID_TIMER = 1;
     static final int ID_RING = 2;
     static final int ID_REMIND = 3;
+    static final int ID_SLOT = 4;
 
     private static final String CH_TIMER = "timer";
     private static final String CH_RING = "ring";
     private static final String CH_DONE = "done";
     private static final String CH_FALLBACK = "fallback";
     private static final String CH_REMIND = "reminder";
+    private static final String CH_SLOT = "slots";
 
     private static final int RC_TIMER = 10;
     private static final int RC_REMIND = 20;
     private static final int RC_OPEN = 30;
     private static final int RC_STOP = 40;
+    private static final int RC_SLOT = 50;
 
     private Notifs() {}
 
@@ -80,6 +86,9 @@ final class Notifs {
 
         NotificationChannel rem = new NotificationChannel(CH_REMIND, "تذكير المذاكرة", NotificationManager.IMPORTANCE_DEFAULT);
         nm.createNotificationChannel(rem);
+
+        NotificationChannel slot = new NotificationChannel(CH_SLOT, "تنبيه الحصص", NotificationManager.IMPORTANCE_DEFAULT);
+        nm.createNotificationChannel(slot);
     }
 
     private static Notification.Builder nb(Context c, String channel) {
@@ -251,7 +260,16 @@ final class Notifs {
     static void postReminder(Context c) {
         String text = "جه ميعاد المذاكرة، ابدأ جلستك دلوقتي";
         String exam = nextExamLine(c);
-        if (exam != null) text = exam + " — ابدأ جلستك دلوقتي";
+        String cards = cardsLine(c);
+        if (exam != null || cards != null) {
+            StringBuilder sb = new StringBuilder();
+            if (exam != null) sb.append(exam);
+            if (cards != null) {
+                if (sb.length() > 0) sb.append(" · ");
+                sb.append(cards);
+            }
+            text = sb.append(" — ابدأ جلستك دلوقتي").toString();
+        }
         Notification n = nb(c, CH_REMIND)
                 .setContentTitle("مذاكرتي")
                 .setContentText(text)
@@ -300,6 +318,117 @@ final class Notifs {
             return "باقي " + best + " أيام على امتحان " + name;
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    // ---------------------------------------------------------------- flashcards due
+
+    /** The page sends {"2026-12-21": 3, ...}: how many cards fall due on each date. */
+    static void setCards(Context c, String json) {
+        prefs(c).edit().putString("cards", json == null ? "{}" : json).apply();
+    }
+
+    private static String todayKey() {
+        Calendar c = Calendar.getInstance();
+        return String.format(Locale.US, "%04d-%02d-%02d", c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH));
+    }
+
+    private static String cardsLine(Context c) {
+        try {
+            JSONObject m = new JSONObject(prefs(c).getString("cards", "{}"));
+            String today = todayKey();
+            int total = 0;
+            Iterator<String> it = m.keys();
+            while (it.hasNext()) {
+                String k = it.next();
+                if (k.compareTo(today) <= 0) total += m.optInt(k, 0);
+            }
+            return total > 0 ? total + " بطاقة للمراجعة" : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    // ---------------------------------------------------------------- weekly timetable
+
+    /** The page sends [{"d":0-6 (Sunday=0),"t":minuteOfDay,"s":"subject","u":durationMinutes}]. */
+    static void setTimetable(Context c, String json, int leadMinutes, boolean on) {
+        prefs(c).edit()
+                .putString("slots", json == null ? "[]" : json)
+                .putInt("slot_lead", leadMinutes)
+                .putBoolean("slot_on", on)
+                .apply();
+        ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).cancel(slotPi(c));
+        if (on) scheduleNextSlot(c);
+    }
+
+    private static PendingIntent slotPi(Context c) {
+        Intent i = new Intent(c, AlarmReceiver.class).setAction(ACTION_SLOT);
+        return PendingIntent.getBroadcast(c, RC_SLOT, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private static int[][] slotArrays(JSONArray arr) throws org.json.JSONException {
+        int[] days = new int[arr.length()];
+        int[] mins = new int[arr.length()];
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.getJSONObject(i);
+            days[i] = o.getInt("d");
+            mins[i] = o.getInt("t");
+        }
+        return new int[][]{days, mins};
+    }
+
+    static void scheduleNextSlot(Context c) {
+        SharedPreferences p = prefs(c);
+        if (!p.getBoolean("slot_on", false)) return;
+        try {
+            int[][] a = slotArrays(new JSONArray(p.getString("slots", "[]")));
+            long trig = SlotMath.nextTrigger(a[0], a[1], p.getInt("slot_lead", 10) * 60000L, System.currentTimeMillis());
+            if (trig > 0) setExact(c, trig, slotPi(c), false);
+        } catch (Exception ignored) {
+            // bad data: nothing to schedule
+        }
+    }
+
+    private static String leadText(int lead) {
+        return lead + (lead <= 10 ? " دقايق" : " دقيقة");
+    }
+
+    /** Posts one notification for the slot(s) whose warning time has just arrived. */
+    static void postDueSlots(Context c) {
+        SharedPreferences p = prefs(c);
+        if (!p.getBoolean("slot_on", false)) return;
+        try {
+            JSONArray arr = new JSONArray(p.getString("slots", "[]"));
+            int[][] a = slotArrays(arr);
+            int lead = p.getInt("slot_lead", 10);
+            long[] due = SlotMath.due(a[0], a[1], lead * 60000L, System.currentTimeMillis(), p.getLong("slot_last", 0));
+            StringBuilder names = new StringBuilder();
+            int count = 0;
+            long max = 0;
+            int minutes = 0;
+            for (int i = 0; i < due.length; i++) {
+                if (due[i] < 0) continue;
+                JSONObject o = arr.getJSONObject(i);
+                if (count > 0) names.append("، ");
+                names.append(o.optString("s", ""));
+                minutes = o.optInt("u", 0);
+                max = Math.max(max, due[i]);
+                count++;
+            }
+            if (count == 0) return;
+            String text = (count == 1 ? "حصة " : "حصص ") + names + " بعد " + leadText(lead)
+                    + (count == 1 && minutes > 0 ? " (" + minutes + " د)" : "");
+            Notification n = nb(c, CH_SLOT)
+                    .setContentTitle("مذاكرتي")
+                    .setContentText(text)
+                    .setAutoCancel(true)
+                    .setContentIntent(openApp(c))
+                    .build();
+            nm(c).notify(ID_SLOT, n);
+            p.edit().putLong("slot_last", max).apply();
+        } catch (Exception ignored) {
+            // bad data: skip this round
         }
     }
 }

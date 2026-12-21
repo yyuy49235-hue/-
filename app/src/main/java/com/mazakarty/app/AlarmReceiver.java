@@ -30,9 +30,13 @@ public class AlarmReceiver extends BroadcastReceiver {
             SharedPreferences p = c.getSharedPreferences(Notifs.PREFS, Context.MODE_PRIVATE);
             if (p.getBoolean("rem_on", false)) Notifs.postReminder(c);
             Notifs.scheduleReminder(c);
+        } else if (Notifs.ACTION_SLOT.equals(action)) {
+            Notifs.postDueSlots(c);
+            Notifs.scheduleNextSlot(c);
         } else {
             // boot, app update, clock or time-zone change: alarms were dropped or are now off by hours
             Notifs.scheduleReminder(c);
+            Notifs.scheduleNextSlot(c);
             Notifs.restoreTimer(c);
         }
     }

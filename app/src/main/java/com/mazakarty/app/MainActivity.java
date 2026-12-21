@@ -276,6 +276,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setCards(String json) {
+            Notifs.setCards(getApplicationContext(), json);
+        }
+
+        @JavascriptInterface
+        public void setTimetable(String json, int leadMinutes, boolean on) {
+            Notifs.setTimetable(getApplicationContext(), json, leadMinutes, on);
+        }
+
+        @JavascriptInterface
         public void setExams(String json) {
             Notifs.setExams(getApplicationContext(), json);
         }
