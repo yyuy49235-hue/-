@@ -276,6 +276,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setExams(String json) {
+            Notifs.setExams(getApplicationContext(), json);
+        }
+
+        @JavascriptInterface
         public void requestNotifPermission() {
             runOnUiThread(new Runnable() {
                 @Override public void run() {

@@ -14,6 +14,9 @@ import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.util.Calendar;
 
 /** Channels, notifications and alarm scheduling shared by the activity, receiver and service. */
@@ -246,12 +249,57 @@ final class Notifs {
     }
 
     static void postReminder(Context c) {
+        String text = "جه ميعاد المذاكرة، ابدأ جلستك دلوقتي";
+        String exam = nextExamLine(c);
+        if (exam != null) text = exam + " — ابدأ جلستك دلوقتي";
         Notification n = nb(c, CH_REMIND)
                 .setContentTitle("مذاكرتي")
-                .setContentText("جه ميعاد المذاكرة، ابدأ جلستك دلوقتي")
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setAutoCancel(true)
                 .setContentIntent(openApp(c))
                 .build();
         nm(c).notify(ID_REMIND, n);
+    }
+
+    // ---------------------------------------------------------------- exams
+
+    /** The page sends the upcoming exams as JSON: [{"s":"العربي","t":"منتصف الفصل","d":"2027-01-05"}]. */
+    static void setExams(Context c, String json) {
+        prefs(c).edit().putString("exams", json == null ? "[]" : json).apply();
+    }
+
+    /** One line about the closest exam within a week, computed when the reminder fires so it is never stale. */
+    private static String nextExamLine(Context c) {
+        try {
+            JSONArray arr = new JSONArray(prefs(c).getString("exams", "[]"));
+            Calendar today = Calendar.getInstance();
+            today.set(Calendar.HOUR_OF_DAY, 12);
+            today.set(Calendar.MINUTE, 0);
+            today.set(Calendar.SECOND, 0);
+            today.set(Calendar.MILLISECOND, 0);
+            int best = Integer.MAX_VALUE;
+            String name = null;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                String[] p = o.getString("d").split("-");
+                Calendar e = Calendar.getInstance();
+                e.set(Integer.parseInt(p[0]), Integer.parseInt(p[1]) - 1, Integer.parseInt(p[2]), 12, 0, 0);
+                e.set(Calendar.MILLISECOND, 0);
+                int days = (int) Math.round((e.getTimeInMillis() - today.getTimeInMillis()) / 86400000.0);
+                if (days >= 0 && days <= 7 && days < best) {
+                    best = days;
+                    String title = o.optString("t", "");
+                    name = o.optString("s", "") + (title.isEmpty() ? "" : " (" + title + ")");
+                }
+            }
+            if (name == null) return null;
+            if (best == 0) return "امتحان " + name + " النهارده، بالتوفيق";
+            if (best == 1) return "امتحان " + name + " بكره";
+            if (best == 2) return "باقي يومين على امتحان " + name;
+            return "باقي " + best + " أيام على امتحان " + name;
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

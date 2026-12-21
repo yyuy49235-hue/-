@@ -299,6 +299,44 @@
       content: attr(data-p); position: absolute; top: 6px; left: 12px;
       font-size: 0.68rem; line-height: 1; color: var(--muted); direction: ltr; font-variant-numeric: tabular-nums;
     }
+    /* ---- الامتحانات والإحصائيات ---- */
+    .sec-title { font-weight: 800; margin: 2px 0 8px; font-size: 0.98rem; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+    .chip::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--tc, var(--accent)); flex: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    .count-badge { font-size: 0.76rem; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--border); font-weight: 700; white-space: nowrap; }
+    .count-badge.hot { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+    .mini-bar { height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; margin: 8px 0 4px; }
+    .mini-bar > i { display: block; height: 100%; width: var(--w, 0%); background: var(--tc, var(--accent)); border-radius: 999px; transition: width 0.5s var(--ease-spring); }
+    .mini-bar.goal { height: 10px; }
+    .form-grid { display: grid; gap: 8px; }
+    .plan-line { font-size: 0.86rem; font-weight: 600; margin-top: 4px; }
+    .plan-note { margin-top: 6px; }
+    .plan-subj { padding: 8px 0; border-top: 1px dashed var(--border); }
+    .plan-subj:first-of-type { border-top: 0; }
+    .plan-item { display: flex; margin-top: 8px; font-size: 0.88rem; }
+    .plan-day { margin-top: 6px; padding: 6px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 0.84rem; line-height: 1.5; }
+    .empty-note { padding: 2px 4px; }
+    #content details > summary { cursor: pointer; font-weight: 700; font-size: 0.88rem; padding: 6px 0; }
+    .srow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px dashed var(--border); font-size: 0.84rem; }
+    .srow:first-of-type { border-top: 0; }
+    .srow-col { padding: 4px 0; font-size: 0.86rem; }
+    .btn.danger { background: var(--c-math); color: #fff; border-color: transparent; }
+    .goal-row { margin-top: 6px; }
+    .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .tile b { display: block; font-size: 1.08rem; font-variant-numeric: tabular-nums; }
+    .chart { display: flex; align-items: stretch; gap: 3px; height: 150px; margin-top: 8px; }
+    .chart-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .chart-val { height: 0.8rem; font-size: 0.6rem; line-height: 0.8rem; color: var(--muted); direction: ltr; white-space: nowrap; }
+    .chart-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+    .chart-bar { width: 72%; max-width: 28px; min-height: 2px; height: var(--h); border-radius: 6px 6px 2px 2px; background: var(--accent); opacity: 0.5; transform-origin: bottom; }
+    .chart-col.now .chart-bar { opacity: 1; }
+    .chart-lbl { height: 0.9rem; font-size: 0.62rem; line-height: 0.9rem; color: var(--muted); white-space: nowrap; }
+    @keyframes growUp { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    .chart.grow .chart-bar { animation: growUp 0.6s var(--ease-spring) both; animation-delay: calc(var(--i, 0) * 28ms); }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
     }
@@ -344,6 +382,7 @@
           <div style="font-weight:700;display:flex;align-items:center;gap:6px;">
             <span class="live-dot" id="liveDot"></span>
             <span>مؤقت بومودورو</span>
+            <span class="audio-status" id="timerSub"></span>
           </div>
           <div class="timer" id="timerDisplay">25:00</div>
         </div>
@@ -695,8 +734,14 @@
         ]
       },
       { id: 'prior', name: 'ما سبق دراسته', isEn: false, isPrior: true },
-      { id: 'schedule', name: 'الجدول اليومي', isEn: false, isSchedule: true }
+      { id: 'schedule', name: 'الجدول اليومي', isEn: false, isSchedule: true },
+      { id: 'exams', name: 'الامتحانات', isEn: false, isExams: true },
+      { id: 'stats', name: 'الإحصائيات', isEn: false, isStats: true }
     ];
+
+    const SUBJECT_IDS = CURRICULUM.filter(s => !s.isSchedule && !s.isPrior && !s.isExams && !s.isStats).map(s => s.id);
+    const SUBJ_NAME = Object.fromEntries(CURRICULUM.map(s => [s.id, s.name]));
+    const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
     const STORAGE_KEY = 'study_tracker_v11';
     const DEFAULT_SOUNDS = {
@@ -713,6 +758,14 @@
     state.soundEnabled = state.soundEnabled !== false;
     state.reminder = state.reminder && typeof state.reminder === 'object' ? state.reminder : { on: false, time: '18:00' };
     state.volume = typeof state.volume === 'number' ? state.volume : 0.7;
+    state.exams = (Array.isArray(state.exams) ? state.exams : [])
+      .filter(e => e && typeof e.id === 'string' && SUBJECT_IDS.includes(e.subject) && DAY_RE.test(e.date || ''))
+      .map(e => ({ id: e.id, subject: e.subject, date: e.date, title: String(e.title || '').slice(0, 40) }))
+      .slice(0, 40);
+    state.sessions = (Array.isArray(state.sessions) ? state.sessions : [])
+      .filter(x => x && SUBJECT_IDS.includes(x.s) && DAY_RE.test(x.d || '') && Number.isFinite(x.m) && x.m >= 1)
+      .map(x => ({ d: x.d, s: x.s, m: Math.min(Math.round(x.m), 600), ...(Number.isFinite(x.a) ? { a: x.a } : {}), ...(x.k === 'm' ? { k: 'm' } : {}) }));
+    state.timeGoal = Number.isFinite(state.timeGoal) && state.timeGoal >= 10 && state.timeGoal <= 1440 ? Math.round(state.timeGoal) : 120;
     state.schedule = state.schedule || {
       'السبت': 'درس واحد (حد أدنى)',
       'الأحد': 'درسان (حد أدنى)',
@@ -772,6 +825,7 @@
     }
 
     let activeTab = 'arabic';
+    let lastSubject = 'arabic', timerSub = 'arabic', focusTotal = 25 * 60;
     let filterMode = 'all';
     let searchQuery = '';
     let prevStreak = 0;
@@ -800,7 +854,7 @@
     }
     function todayKey() { return localDayKey(); }
     function dailyTarget() { return new Date().getDay() === 6 ? 1 : 2; }
-    function isSubject(s) { return !s.isSchedule && !s.isPrior; }
+    function isSubject(s) { return !s.isSchedule && !s.isPrior && !s.isExams && !s.isStats; }
 
     const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g,
       c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -979,6 +1033,436 @@
       bindLessonHandlers(content);
     }
 
+    // ====================== أدوات التاريخ ======================
+    const DAY_NAMES = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const DAY_SHORT = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+    function parseDay(str) { const [y, m, d] = str.split('-').map(Number); return new Date(y, m - 1, d, 12); }
+    function offsetDate(i) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); return d; }
+    function daysUntil(str) {
+      const now = new Date(); now.setHours(12, 0, 0, 0);
+      return Math.round((parseDay(str) - now) / 86400000);
+    }
+    function fmtDate(str) { const dt = parseDay(str); return `${DAY_NAMES[dt.getDay()]} ${dt.getDate()}/${dt.getMonth() + 1}`; }
+    function relDay(str) { const k = daysUntil(str); return k === 0 ? 'النهارده' : k === -1 ? 'إمبارح' : fmtDate(str); }
+    function countdown(D) {
+      if (D < 0) return 'فات';
+      if (D === 0) return 'النهارده';
+      if (D === 1) return 'بكره';
+      if (D === 2) return 'بعد يومين';
+      return `باقي ${D} ${D <= 10 ? 'أيام' : 'يوم'}`;
+    }
+    function fmtMin(m) {
+      m = Math.round(m);
+      if (m < 60) return `${m} د`;
+      const h = Math.floor(m / 60), r = m % 60;
+      return r ? `${h} س ${r} د` : `${h} س`;
+    }
+    function fmtShort(m) {
+      if (!m) return '';
+      return m < 60 ? `${m}د` : `${(m / 60).toFixed(1).replace(/\.0$/, '')}س`;
+    }
+    function fmtClock(ms) {
+      const d = new Date(ms);
+      let h = d.getHours();
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      const ap = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      return `${h}:${mi} ${ap}`;
+    }
+    const num = t => `<span class="ltr">${t}</span>`;
+    function subjectChip(id) { return `<span class="chip" style="--tc:var(--c-${id})">${SUBJ_NAME[id]}</span>`; }
+    function subjectOptions(selected) {
+      return SUBJECT_IDS.map(id => `<option value="${id}" ${id === selected ? 'selected' : ''}>${SUBJ_NAME[id]}</option>`).join('');
+    }
+    // زر حذف بخطوتين (بدون نوافذ تأكيد)
+    function armDelete(btn, run) {
+      let armed = false, timer = null;
+      const label = btn.textContent;
+      btn.onclick = () => {
+        if (!armed) {
+          armed = true;
+          btn.textContent = 'اضغط تاني للحذف';
+          btn.classList.add('danger');
+          timer = setTimeout(() => { armed = false; btn.textContent = label; btn.classList.remove('danger'); }, 3000);
+          return;
+        }
+        clearTimeout(timer);
+        run();
+      };
+    }
+
+    // ====================== الامتحانات وخطة المراجعة ======================
+    function syncExams() {
+      if (!bridge) return;
+      try {
+        const up = state.exams.filter(e => daysUntil(e.date) >= 0).map(e => ({ s: SUBJ_NAME[e.subject], t: e.title, d: e.date }));
+        bridge.setExams(JSON.stringify(up));
+      } catch {}
+    }
+    function upcomingExamCount() {
+      return state.exams.filter(e => { const d = daysUntil(e.date); return d >= 0 && d <= 7; }).length;
+    }
+    // توزيع count على slots بالتساوي، والزيادة على الأيام الأولى
+    function distribute(count, slots) {
+      const out = Array(Math.max(slots, 0)).fill(0);
+      if (slots <= 0) return out;
+      const base = Math.floor(count / slots), extra = count % slots;
+      for (let i = 0; i < slots; i++) out[i] = base + (i < extra ? 1 : 0);
+      return out;
+    }
+    // خطة مراجعة الامتحان: الدروس غير المكتملة موزّعة على الأيام حتى ما قبل الامتحان.
+    // دروس اليوم المكتملة تحسب من حصة اليوم، فالحصة ما تكبرش كل ما تخلّص درس.
+    function examPlan(exam) {
+      const D = daysUntil(exam.date);
+      const sub = CURRICULUM.find(s => s.id === exam.subject);
+      const tKey = todayKey();
+      const doneToday = [], pool = [];
+      sub.units.forEach(u => u.lessons.forEach(({ id, title }) => {
+        const d = getLessonData(id);
+        if (d.prior) return;
+        const item = { id, title, unit: u.title };
+        if (!d.done) pool.push(item);
+        else if (d.completedAt && localDayKey(new Date(d.completedAt)) === tKey) doneToday.push({ ...item, done: true });
+      }));
+      const N = doneToday.length + pool.length;
+      const plan = { D, N, left: pool.length, perDay: D > 0 ? Math.ceil(N / D) : 0, days: [] };
+      if (D <= 0 || N === 0) return plan;
+      const target = distribute(N, D);
+      const days = Array.from({ length: D }, () => []);
+      days[0].push(...doneToday);
+      if (D === 1) {
+        days[0].push(...pool);
+      } else {
+        const t0 = Math.max(0, target[0] - doneToday.length);
+        days[0].push(...pool.splice(0, t0));
+        const rest = distribute(pool.length, D - 1);
+        let at = 0;
+        rest.forEach((n, i) => { days[i + 1].push(...pool.slice(at, at + n)); at += n; });
+      }
+      plan.days = days;
+      return plan;
+    }
+
+    function renderExamsTab(content, st) {
+      const byDate = (a, b) => a.date.localeCompare(b.date);
+      const upcoming = state.exams.filter(e => daysUntil(e.date) >= 0).sort(byDate);
+      const past = state.exams.filter(e => daysUntil(e.date) < 0).sort((a, b) => byDate(b, a));
+      const isEn = id => !!(CURRICULUM.find(s => s.id === id) || {}).isEn;
+      let html = '';
+
+      // خطة النهارده: أقرب امتحان في كل مادة
+      const seen = new Set(), rows = [];
+      upcoming.forEach(e => {
+        if (seen.has(e.subject)) return;
+        seen.add(e.subject);
+        const p = examPlan(e);
+        if (p.D >= 1 && p.N > 0) rows.push({ e, p });
+      });
+      if (rows.length) {
+        html += '<div class="lesson"><div class="sec-title">خطة النهارده</div>';
+        rows.forEach(({ e, p }) => {
+          const items = p.days[0];
+          const done = items.filter(i => i.done).length;
+          html += `<div class="plan-subj"><div class="row-between">${subjectChip(e.subject)}<span class="muted">امتحان ${countdown(p.D)}${items.length ? ` · ${num(`${done}/${items.length}`)}` : ''}</span></div>`;
+          if (!items.length) html += '<div class="muted plan-note">يوم مراجعة، مفيش دروس جديدة النهارده</div>';
+          else if (done === items.length) html += '<div class="muted plan-note">خلصت خطة النهارده</div>';
+          items.forEach(i => {
+            html += `<label class="chk plan-item"><input type="checkbox" class="${fr(i.id)}" ${i.done ? 'checked' : ''} data-done="${i.id}" /><span class="${isEn(e.subject) ? 'ltr' : ''}">${i.title}</span></label>`;
+          });
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+
+      // إضافة امتحان
+      html += `
+        <div class="lesson">
+          <div class="sec-title">إضافة امتحان</div>
+          <div class="form-grid">
+            <select id="exSub">${subjectOptions(lastSubject)}</select>
+            <input id="exTitle" maxlength="40" placeholder="اسم الامتحان (اختياري) مثل: منتصف الفصل" />
+            <input id="exDate" type="date" min="${todayKey()}" />
+            <button class="btn primary" id="exAdd" type="button">إضافة الامتحان</button>
+            <div class="muted" id="exMsg"></div>
+          </div>
+        </div>`;
+
+      if (!state.exams.length) {
+        html += '<div class="muted empty-note">ضيف مواعيد امتحاناتك وهنحسبلك خطة مراجعة يومية تلقائياً.</div>';
+      }
+      if (bridge && state.exams.length && !state.reminder.on) {
+        html += '<div class="muted empty-note">فعّل التذكير اليومي من كارت التنبيهات (آخر الصفحة) وهيفكّرك بالامتحانات القريبة.</div>';
+      }
+
+      // الامتحانات القادمة
+      upcoming.forEach(e => {
+        const p = examPlan(e);
+        const sp = st.bySub[e.subject] || { done: 0, total: 0 };
+        const pct = sp.total ? Math.round(sp.done / sp.total * 100) : 0;
+        let planLine;
+        if (p.D === 0) planLine = 'الامتحان النهارده، بالتوفيق.';
+        else if (p.N === 0) planLine = 'مفيش دروس متبقية في المنهج، ركّز على المراجعة.';
+        else planLine = `المتبقي ${p.left} درس · حوالي ${p.perDay} درس في اليوم`;
+        html += `
+          <div class="lesson">
+            <div class="row-between">
+              <span class="chip" style="--tc:var(--c-${e.subject})">${SUBJ_NAME[e.subject]}${e.title ? ` · ${escapeHtml(e.title)}` : ''}</span>
+              <span class="count-badge ${p.D <= 3 ? 'hot' : ''}">${countdown(p.D)}</span>
+            </div>
+            <div class="muted">${fmtDate(e.date)}</div>
+            <div class="mini-bar" style="--w:${pct}%;--tc:var(--c-${e.subject})"><i></i></div>
+            <div class="muted">المنهج: ${num(`${sp.done}/${sp.total}`)} · ${num(`${pct}%`)}</div>
+            <div class="plan-line">${planLine}</div>`;
+        if (p.days.length) {
+          html += '<details><summary>الخطة بالأيام</summary>';
+          p.days.forEach((items, i) => {
+            const dt = offsetDate(-i);
+            const label = i === 0 ? 'النهارده' : i === 1 ? 'بكره' : `${DAY_NAMES[dt.getDay()]} ${dt.getDate()}/${dt.getMonth() + 1}`;
+            const body = items.length
+              ? items.map(it => `${it.done ? '✓ ' : ''}${it.title}`).join(' • ')
+              : 'مراجعة';
+            html += `<div class="plan-day"><b>${label}:</b> <span class="${isEn(e.subject) ? 'ltr' : ''}">${body}</span></div>`;
+          });
+          html += `<div class="plan-day"><b>${fmtDate(e.date)}:</b> الامتحان</div></details>`;
+        }
+        html += `
+            <div class="row-actions">
+              <button class="btn" type="button" data-go="${e.subject}">فتح المادة</button>
+              <button class="btn" type="button" data-del="${e.id}">حذف</button>
+            </div>
+          </div>`;
+      });
+
+      if (past.length) {
+        html += `<details class="lesson"><summary>امتحانات سابقة (${past.length})</summary>`;
+        past.forEach(e => {
+          html += `
+            <div class="srow">
+              <span>${SUBJ_NAME[e.subject]}${e.title ? ` · ${escapeHtml(e.title)}` : ''} <span class="muted">${fmtDate(e.date)}</span></span>
+              <button class="btn" type="button" data-del="${e.id}">حذف</button>
+            </div>`;
+        });
+        html += '</details>';
+      }
+
+      content.innerHTML = html;
+      bindLessonHandlers(content);
+
+      content.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+        playSound('click');
+        activeTab = lastSubject = b.dataset.go;
+        animateNext = true;
+        render();
+      });
+      content.querySelectorAll('[data-del]').forEach(b => armDelete(b, () => {
+        state.exams = state.exams.filter(x => x.id !== b.dataset.del);
+        save(); syncExams(); playSound('click'); render();
+      }));
+      document.getElementById('exAdd').onclick = () => {
+        const msg = document.getElementById('exMsg');
+        const subject = document.getElementById('exSub').value;
+        const date = document.getElementById('exDate').value;
+        const title = document.getElementById('exTitle').value.trim().slice(0, 40);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { msg.textContent = 'اختار تاريخ الامتحان'; return; }
+        if (daysUntil(date) < 0) { msg.textContent = 'التاريخ ده فات، اختار تاريخ من النهارده وطالع'; return; }
+        if (state.exams.length >= 40) { msg.textContent = 'وصلت للحد الأقصى (40 امتحان)، احذف القديم الأول'; return; }
+        if (state.exams.some(x => x.subject === subject && x.date === date && x.title === title)) { msg.textContent = 'الامتحان ده مضاف قبل كده'; return; }
+        const id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        state.exams.push({ id, subject, date, title });
+        save(); syncExams(); playSound('click');
+        if (bridge) { try { bridge.requestNotifPermission(); } catch {} }
+        render();
+      };
+    }
+
+    // ====================== إحصائيات وقت المذاكرة ======================
+    let statsRange = 'w';
+    const RANGE_DAYS = { w: 7, m: 30, q: 91 };
+    const RANGE_NAME = { w: '7 أيام', m: '30 يوم', q: '3 شهور' };
+    const TOD_NAMES = ['الصبح (5 ص – 12 ظ)', 'العصر (12 ظ – 5 م)', 'المساء (5 م – 10 م)', 'الليل (10 م – 5 ص)'];
+    const todIndex = h => (h >= 5 && h < 12 ? 0 : h >= 12 && h < 17 ? 1 : h >= 17 && h < 22 ? 2 : 3);
+
+    function recordSession(sub, minutes, at) {
+      if (!SUBJECT_IDS.includes(sub)) sub = SUBJECT_IDS[0];
+      minutes = Math.round(minutes);
+      if (!(minutes >= 1)) return;
+      state.sessions.push({ d: localDayKey(new Date(at)), s: sub, m: Math.min(minutes, 600), a: at });
+      pruneSessions();
+      save();
+      if (activeTab === 'stats') render();
+    }
+    function pruneSessions() {
+      const cutoff = localDayKey(offsetDate(800));
+      if (state.sessions.some(s => s.d < cutoff)) state.sessions = state.sessions.filter(s => s.d >= cutoff);
+    }
+
+    function renderStatsTab(content) {
+      const anim = animateNext;
+      const span = RANGE_DAYS[statsRange];
+      const sum = arr => arr.reduce((a, b) => a + b, 0);
+      const keys = Array.from({ length: span }, (_, i) => localDayKey(offsetDate(i)));
+      const keySet = new Set(keys);
+      const dayMin = {};
+      state.sessions.forEach(s => { dayMin[s.d] = (dayMin[s.d] || 0) + s.m; });
+      const minOf = i => dayMin[localDayKey(offsetDate(i))] || 0;
+
+      const today = minOf(0);
+      const last7 = Array.from({ length: 7 }, (_, i) => minOf(i));
+      const week = sum(last7);
+      const studiedDays = last7.filter(v => v > 0).length;
+      const allTotal = sum(state.sessions.map(s => s.m));
+      const rs = state.sessions.filter(s => keySet.has(s.d));
+      const rangeTotal = sum(rs.map(s => s.m));
+      const goal = state.timeGoal;
+      const goalPct = Math.min(100, Math.round(today / goal * 100));
+
+      // أعمدة الرسم
+      const buckets = [];
+      if (statsRange === 'q') {
+        for (let k = 12; k >= 0; k--) {
+          let v = 0;
+          for (let j = 0; j < 7; j++) v += minOf(k * 7 + j);
+          const start = offsetDate(k * 7 + 6);
+          buckets.push({ label: k % 2 === 0 ? `${start.getDate()}/${start.getMonth() + 1}` : '', val: v, now: k === 0 });
+        }
+      } else {
+        for (let i = span - 1; i >= 0; i--) {
+          const dt = offsetDate(i);
+          const label = statsRange === 'w' ? DAY_SHORT[dt.getDay()] : (i % 5 === 0 ? String(dt.getDate()) : '');
+          buckets.push({ label, val: minOf(i), now: i === 0 });
+        }
+      }
+      const max = Math.max(1, ...buckets.map(b => b.val));
+      const chart = `<div class="chart ${anim ? 'grow' : ''}">${buckets.map((b, i) => `
+        <div class="chart-col ${b.now ? 'now' : ''}">
+          <div class="chart-val">${statsRange === 'w' ? fmtShort(b.val) : ''}</div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="--h:${(b.val / max * 100).toFixed(1)}%;--i:${i}"></div></div>
+          <div class="chart-lbl">${b.label}</div>
+        </div>`).join('')}</div>`;
+
+      // توزيع المواد
+      const bySub = {};
+      rs.forEach(s => { bySub[s.s] = (bySub[s.s] || 0) + s.m; });
+      const subRows = SUBJECT_IDS.map(id => [id, bySub[id] || 0]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+      const missing = SUBJECT_IDS.filter(id => !bySub[id]).map(id => SUBJ_NAME[id]);
+      let subHtml = subRows.map(([id, m]) => {
+        const pct = Math.round(m / rangeTotal * 100);
+        return `<div class="srow-col">
+          <div class="row-between">${subjectChip(id)}<span class="muted">${fmtMin(m)} · ${num(`${pct}%`)}</span></div>
+          <div class="mini-bar" style="--w:${pct}%;--tc:var(--c-${id})"><i></i></div></div>`;
+      }).join('');
+      if (!subRows.length) subHtml = '<div class="muted">لسه مفيش جلسات في الفترة دي. شغّل المؤقت وهتتسجل هنا تلقائياً.</div>';
+      else if (missing.length) subHtml += `<div class="muted plan-note">لسه مذاكرتش في الفترة دي: ${missing.join('، ')}</div>`;
+
+      // أنسب وقت
+      const tod = [0, 0, 0, 0];
+      let timed = 0;
+      rs.forEach(s => { if (s.a) { tod[todIndex(new Date(s.a).getHours())] += s.m; timed += s.m; } });
+      let todHtml = '';
+      if (timed > 0) {
+        const best = tod.indexOf(Math.max(...tod));
+        todHtml = `<div class="lesson"><div class="sec-title">أنسب وقت ليك</div>
+          <div class="plan-line">أكتر وقت بتذاكر فيه: ${TOD_NAMES[best].split(' (')[0]}</div>
+          ${tod.map((m, i) => `<div class="srow-col"><div class="row-between"><span>${TOD_NAMES[i]}</span><span class="muted">${fmtMin(m)}</span></div>
+            <div class="mini-bar" style="--w:${Math.round(m / timed * 100)}%;--tc:var(--accent)"><i></i></div></div>`).join('')}
+        </div>`;
+      }
+
+      // أطول يوم
+      let bestKey = null;
+      keys.forEach(k => { if ((dayMin[k] || 0) > (bestKey ? dayMin[bestKey] : 0)) bestKey = k; });
+      const bestLine = bestKey ? `<div class="muted plan-note">أطول يوم: ${fmtDate(bestKey)} · ${fmtMin(dayMin[bestKey])}</div>` : '';
+
+      // آخر الجلسات
+      const sortKey = s => s.a || parseDay(s.d).getTime();
+      const recent = state.sessions.map((s, idx) => ({ s, idx })).sort((a, b) => sortKey(b.s) - sortKey(a.s)).slice(0, 8);
+      const recentHtml = recent.length ? recent.map(({ s, idx }) => `
+        <div class="srow">
+          <span>${relDay(s.d)}${s.a ? ' · ' + fmtClock(s.a) : ''} · ${SUBJ_NAME[s.s]} · <b>${fmtMin(s.m)}</b>${s.k === 'm' ? ' <span class="muted">(يدوي)</span>' : ''}</span>
+          <button class="btn" type="button" data-sdel="${idx}">حذف</button>
+        </div>`).join('') : '<div class="muted">مفيش جلسات لسه.</div>';
+
+      content.innerHTML = `
+        <div class="lesson">
+          <div class="sec-title">مذاكرتك</div>
+          <div class="tiles">
+            <div class="tile"><b>${fmtMin(today)}</b><span class="muted">النهارده</span></div>
+            <div class="tile"><b>${fmtMin(week)}</b><span class="muted">آخر 7 أيام</span></div>
+            <div class="tile"><b>${fmtMin(Math.round(week / 7))}</b><span class="muted">متوسط اليوم</span></div>
+            <div class="tile"><b>${fmtMin(allTotal)}</b><span class="muted">الإجمالي</span></div>
+          </div>
+          <div class="muted plan-note">ذاكرت ${studiedDays} من آخر 7 أيام</div>
+        </div>
+
+        <div class="lesson">
+          <div class="row-between"><div class="sec-title">هدف النهارده</div><span class="muted">${fmtMin(today)} من ${fmtMin(goal)}</span></div>
+          <div class="mini-bar goal" style="--w:${goalPct}%;--tc:var(--accent)"><i></i></div>
+          <div class="row-between goal-row">
+            <label class="muted" for="statsGoal">الهدف اليومي (بالدقايق)</label>
+            <input id="statsGoal" type="number" inputmode="numeric" min="10" max="1440" step="5" value="${goal}" style="width:90px;" />
+          </div>
+        </div>
+
+        <div class="lesson">
+          <div class="row-between">
+            <div class="sec-title">الوقت حسب الفترة</div>
+            <div class="filters" id="rangeBtns">${Object.keys(RANGE_DAYS).map(k => `<button class="btn ${k === statsRange ? 'active' : ''}" data-range="${k}" type="button">${RANGE_NAME[k]}</button>`).join('')}</div>
+          </div>
+          ${rangeTotal ? chart : '<div class="muted">مفيش جلسات في الفترة دي.</div>'}
+          ${rangeTotal ? `<div class="muted plan-note">إجمالي الفترة: ${fmtMin(rangeTotal)}</div>` : ''}
+          ${bestLine}
+        </div>
+
+        <div class="lesson">
+          <div class="sec-title">حسب المادة</div>
+          ${subHtml}
+        </div>
+
+        ${todHtml}
+
+        <div class="lesson">
+          <div class="sec-title">إضافة وقت يدوي</div>
+          <div class="muted plan-note">لو ذاكرت من غير المؤقت.</div>
+          <div class="form-grid">
+            <select id="msSub">${subjectOptions(lastSubject)}</select>
+            <input id="msMin" type="number" inputmode="numeric" min="1" max="600" placeholder="عدد الدقايق" />
+            <input id="msDate" type="date" value="${todayKey()}" max="${todayKey()}" />
+            <button class="btn primary" id="msAdd" type="button">إضافة</button>
+            <div class="muted" id="msMsg"></div>
+          </div>
+        </div>
+
+        <div class="lesson">
+          <div class="sec-title">آخر الجلسات</div>
+          ${recentHtml}
+          <div class="muted plan-note">الجلسة بتتسجل على آخر مادة فتحتها وقت ما تدوس "ابدأ".</div>
+        </div>`;
+
+      content.querySelectorAll('[data-range]').forEach(b => b.onclick = () => {
+        playSound('click'); statsRange = b.dataset.range; animateNext = true; render();
+      });
+      content.querySelectorAll('[data-sdel]').forEach(b => armDelete(b, () => {
+        state.sessions.splice(Number(b.dataset.sdel), 1);
+        save(); playSound('click'); render();
+      }));
+      document.getElementById('statsGoal').onchange = e => {
+        const v = Math.round(Number(e.target.value));
+        if (Number.isFinite(v) && v >= 10 && v <= 1440) { state.timeGoal = v; save(); }
+        render();
+      };
+      document.getElementById('msAdd').onclick = () => {
+        const msg = document.getElementById('msMsg');
+        const sub = document.getElementById('msSub').value;
+        const mins = Math.round(Number(document.getElementById('msMin').value));
+        const date = document.getElementById('msDate').value;
+        if (!(mins >= 1 && mins <= 600)) { msg.textContent = 'اكتب عدد دقايق من 1 لـ 600'; return; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { msg.textContent = 'اختار التاريخ'; return; }
+        if (daysUntil(date) > 0) { msg.textContent = 'مينفعش تسجّل وقت في المستقبل'; return; }
+        state.sessions.push({ d: date, s: sub, m: mins, k: 'm' });
+        pruneSessions(); save(); playSound('click'); render();
+      };
+    }
+
     function render(checkStreakSound = false) {
       document.body.classList.toggle('dark', state.dark);
       document.getElementById('themeBtn').textContent = state.dark ? 'أبيض' : 'أسود';
@@ -1006,8 +1490,10 @@
       renderReview();
 
       const tabsEl = document.getElementById('tabs');
+      const examSoon = upcomingExamCount();
       tabsEl.innerHTML = CURRICULUM.map(s => {
-        const label = s.isPrior && st.priorCount ? `${s.name} (${st.priorCount})` : s.name;
+        const label = s.isPrior && st.priorCount ? `${s.name} (${st.priorCount})`
+          : s.isExams && examSoon ? `${s.name} (${examSoon})` : s.name;
         let bar = '';
         if (isSubject(s)) {
           const sp = st.bySub[s.id] || { done: 0, total: 0 };
@@ -1018,6 +1504,7 @@
       tabsEl.querySelectorAll('.tab').forEach(b => b.onclick = () => {
         playSound('click');
         activeTab = b.dataset.tab;
+        if (SUBJECT_IDS.includes(activeTab)) lastSubject = activeTab;
         animateNext = true;
         render();
       });
@@ -1036,6 +1523,16 @@
       }
       const filterCard = document.getElementById('filterCard');
       const filtersRow = document.getElementById('filters');
+
+      drawTimerSub();
+
+      if (sub.isExams || sub.isStats) {
+        filterCard.style.display = 'none';
+        if (sub.isExams) renderExamsTab(content, st); else renderStatsTab(content);
+        playEnter(content);
+        justKey = null; justOpened = null;
+        return;
+      }
 
       if (sub.isSchedule) {
         filterCard.style.display = 'none';
@@ -1200,9 +1697,16 @@
       const m = String(Math.floor(remaining / 60)).padStart(2, '0');
       const s = String(remaining % 60).padStart(2, '0');
       timerDisplay.textContent = `${m}:${s}`;
+      drawTimerSub();
     };
+    function drawTimerSub() {
+      const el = document.getElementById('timerSub');
+      const id = interval && phase === 'focus' ? timerSub : lastSubject;
+      const txt = `· ${SUBJ_NAME[id]}`;
+      if (el.textContent !== txt) el.textContent = txt;
+    }
     function persistTimer() {
-      try { localStorage.setItem(TIMER_KEY, JSON.stringify({ phase, preset: preset(), endAt: interval ? endAt : 0 })); } catch {}
+      try { localStorage.setItem(TIMER_KEY, JSON.stringify({ phase, preset: preset(), endAt: interval ? endAt : 0, sub: timerSub, total: focusTotal })); } catch {}
     }
     function stopTicking() {
       clearInterval(interval); interval = null;
@@ -1213,6 +1717,12 @@
       interval = setInterval(tick, 500);
     }
     function resetPomodoro() {
+      if (interval && phase === 'focus') {
+        // الوقت اللي اتذاكر قبل الإعادة يتسجّل (لو دقيقة على الأقل)
+        const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+        const mins = Math.floor((focusTotal - left) / 60);
+        if (mins >= 1) recordSession(timerSub, mins, Date.now());
+      }
       stopTicking();
       if (bridge) { try { bridge.cancelTimer(); } catch {} }
       phase = 'focus'; remaining = phaseSeconds('focus');
@@ -1221,6 +1731,7 @@
     // live=true: انتهت الآن والتطبيق مفتوح (الرنين يتولاه النظام إن وُجد)، false: انتهت والتطبيق مغلق
     function finishPhase(live) {
       const wasFocus = phase === 'focus';
+      if (wasFocus) recordSession(timerSub, Math.max(1, Math.round(focusTotal / 60)), endAt || Date.now());
       phase = wasFocus ? 'break' : 'focus';
       remaining = phaseSeconds(phase);
       persistTimer(); drawTimer();
@@ -1238,7 +1749,10 @@
     }
     document.getElementById('startTimer').onclick = () => {
       if (interval) return;
-      if (phase === 'focus') { playSound('focus'); setAudioStatus('بدأت الجلسة'); }
+      if (phase === 'focus') {
+        playSound('focus'); setAudioStatus('بدأت الجلسة');
+        timerSub = lastSubject; focusTotal = remaining;
+      }
       endAt = Date.now() + remaining * 1000;
       startTicking();
       persistTimer();
@@ -1266,9 +1780,11 @@
       if (!t) return;
       if (BREAKS[t.preset]) presetEl.value = String(t.preset);
       phase = t.phase === 'break' ? 'break' : 'focus';
+      if (SUBJECT_IDS.includes(t.sub)) timerSub = t.sub;
+      focusTotal = t.total > 0 ? t.total : preset() * 60;
       remaining = phaseSeconds(phase);
       if (t.endAt > Date.now()) { endAt = t.endAt; startTicking(); tick(); }
-      else if (t.endAt > 0) finishPhase(false);
+      else if (t.endAt > 0) { endAt = t.endAt; finishPhase(false); }
       drawTimer();
     }
     restoreTimer();
@@ -1314,6 +1830,7 @@
       $('batteryBtn').onclick = () => { try { bridge.openBatterySettings(); } catch {} };
       document.addEventListener('visibilitychange', () => { if (!document.hidden) window.refreshAlerts(); });
       applyReminder();
+      syncExams();
       window.refreshAlerts();
     }
 
